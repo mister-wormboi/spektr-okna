@@ -118,8 +118,8 @@ test('background articles count after becoming visible, without repeated increme
   assert.equal(page.listeners.size, 0);
 });
 
-test('unavailable backend keeps icons visible with a placeholder instead of inventing totals', async () => {
+test('unavailable backend hides counters instead of inventing totals', async () => {
   const page = browser({ available: false });
   await settle();
-  assert.ok(page.nodes.every(node => !node.hidden && node.textContent === '—'));
+  assert.ok(page.nodes.every(node => node.hidden && node.textContent === '—'));
 });

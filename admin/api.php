@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require __DIR__ . '/lib/access.php';
 require __DIR__ . '/lib/app.php';
 
 ini_set('display_errors', '0');
@@ -40,7 +41,16 @@ try {
         foreach (sections() as $key => $value) $result[] = ['id' => $key, ...$value, 'count' => (int)db()->query('SELECT COUNT(*) FROM ' . table($key))->fetchColumn()];
         respond(200, ['sections' => $result]);
     }
-    $section = $method === 'GET' ? ($_GET['section'] ?? '') : ($input['section'] ?? '');
+    if ($method === 'POST' && $action === 'publish') {
+        require __DIR__ . '/lib/publish.php';
+        try { respond(200, ['ok' => true, ...publish_site()]); }
+        catch (Throwable $error) {
+            if (db()->inTransaction()) db()->rollBack();
+            error_log('Spektr publication: ' . $error->getMessage());
+            respond(503, ['error' => 'Не удалось опубликовать изменения. Предыдущая версия сайта продолжает работать. Проверьте настройку публикации и журнал сервера.']);
+        }
+    }
+    $section = $method === 'GET'  ? ($_GET['section'] ?? '') : ($input['section'] ?? '');
     if (!is_string($section)) respond(422, ['error' => 'Выберите раздел.']);
     $table = table($section);
     if ($method === 'GET' && $action === 'pages') {

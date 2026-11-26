@@ -4,5 +4,42 @@ DirectoryIndex index.html index.php
   RewriteEngine On
   RewriteRule (^|/)\. - [R=404,L]
   RewriteRule ^(?:database|tools|tests|docs|content|templates|node_modules)(?:/|$) - [R=404,L,NC]
+  RewriteCond %{DOCUMENT_ROOT}/.data/publications/current.json -f
+  RewriteRule ^(?:assets/js/products-data\.js|(?!(?:admin|assets)(?:/|$)).*)$ public.php [END]
   RewriteRule ^admin/(?:lib(?:/|$)|config\.example\.php$) - [R=404,L,NC]
 </IfModule>
+
+# FilesMatch remains effective even when mod_rewrite is unavailable.
+<FilesMatch "(?i)(^\.|\.(sql|md|json|tpl|py|log|env|php)$)">
+  Require all denied
+</FilesMatch>
+<Files "api.php">
+  Require all granted
+</Files>
+<Files "index.php">
+  Require all granted
+</Files>
+
+# article-redirects:start
+<IfModule mod_alias.c>
+RedirectMatch 301 ^/articles/kakie-okna-vybrat-dlya-kvartiry-gayd-ot-moskovskikh-okon/?$ /articles/kak-vybrat-plastikovye-okna-dlya-kvartiry/
+RedirectMatch 301 ^/articles/okna-pod-klyuch-gotovye-varianty-ostekleniya-pod-vash-byudzhet/?$ /articles/skolko-stoyat-okna-pod-klyuch/
+RedirectMatch 301 ^/articles/sravnenie-okonnykh-profiley-60-70-i-80-mm-plyusy-minusy-i-sfery-primeneniya/?$ /articles/kakoy-steklopaket-vybrat/
+RedirectMatch 301 ^/articles/kak-vybrat-okna-v-kvartiru-ryadom-s-dorogoy/?$ /articles/okna-dlya-zashchity-ot-shuma/
+RedirectMatch 301 ^/articles/na-solnechnoy-storone-zharko-kakie-okna-vybrat-chtoby-kvartira-menshe-nagrevalas/?$ /articles/okna-na-solnechnuyu-storonu/
+RedirectMatch 301 ^/articles/samye-tyeplye-okna-kak-vybrat-idealnuyu-konstruktsiyu/?$ /articles/pochemu-zapotevayut-plastikovye-okna/
+RedirectMatch 301 ^/articles/novye-kvartiry-i-doma-kogda-ekonomiya-na-osteklenii-stanovitsya-dorogostoyashchey/?$ /articles/teploe-ili-kholodnoe-osteklenie-balkona/
+RedirectMatch 301 ^/articles/pravila-montazha-okon-po-gostu-kak-proverit-chto-rabotu-sdelali-gramotno/?$ /articles/ustanovka-okon-podgotovka-i-priemka/
+RedirectMatch 301 ^/articles/kak-pravilno-zameryat-okna-poshagovoe-rukovodstvo-dlya-podgotovki-k-ostekleniyu/?$ /articles/bezopasnye-okna-dlya-detey/
+RedirectMatch 301 ^/articles/idealnaya-chistota-kak-pravilno-myt-okna-bez-razvodov-i-tsarapin/?$ /articles/ukhod-za-plastikovymi-oknami/
+</IfModule>
+# article-redirects:end
+
+<Files "public.php">
+  Require all granted
+</Files>
+
+# Directory-level defence independent of URL rewriting.
+<If "%{REQUEST_URI} =~ m#^/(?:\.|database(?:/|$)|tools(?:/|$)|tests(?:/|$)|docs(?:/|$)|content(?:/|$)|templates(?:/|$)|node_modules(?:/|$))#">
+  Require all denied
+</If>

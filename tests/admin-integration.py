@@ -2,7 +2,7 @@
 """HTTP integration test against a disposable MySQL database, never the site's DB."""
 import argparse
 import getpass
-import http.cookiejar
+from http.cookiejar import CookieJar
 import json
 import os
 from pathlib import Path
@@ -31,6 +31,8 @@ def run():
     password = getpass.getpass('Пароль MySQL для теста (Enter, если пустой): ')
     database = 'spektr_admin_test_' + secrets.token_hex(6)
     admin_password = secrets.token_urlsafe(24)
+    app_user = 'spck_' + secrets.token_hex(4)
+    app_password = secrets.token_hex(24)
 
     def sql_text(value):
         return "CONVERT(X'" + value.encode('utf-8').hex() + "' USING utf8mb4)"
@@ -55,17 +57,18 @@ def run():
             sql(f'CREATE DATABASE `{database}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;')
             created = True
             sql((ROOT / 'database/init.sql').read_text(encoding='utf-8'), database)
+            sql(f"CREATE USER '{app_user}'@'127.0.0.1' IDENTIFIED BY '{app_password}'; GRANT SELECT, INSERT, UPDATE, DELETE ON `{database}`.* TO '{app_user}'@'127.0.0.1';")
             hashed = subprocess.run([php, '-r', 'echo password_hash(stream_get_contents(STDIN), PASSWORD_BCRYPT);'], input=admin_password, text=True, capture_output=True, check=True).stdout
             sql("INSERT INTO admins (login,password_hash) VALUES ('integration'," + sql_text(hashed) + ');', database)
             with socket.socket() as probe:
                 probe.bind(('127.0.0.1', 0))
                 port = probe.getsockname()[1]
-            environment = dict(os.environ, SPEKTR_DB_NAME=database, SPEKTR_DB_USER=args.user, SPEKTR_DB_HOST=args.host, SPEKTR_DB_PORT=str(args.port), SPEKTR_DB_PASSWORD=password, SPEKTR_DB_SOCKET='', SPEKTR_ADMIN_STATE_DIR=str(directory / 'login'))
+            environment = dict(os.environ, SPEKTR_DB_NAME=database, SPEKTR_DB_USER=app_user, SPEKTR_DB_HOST=args.host, SPEKTR_DB_PORT=str(args.port), SPEKTR_DB_PASSWORD=app_password, SPEKTR_DB_SOCKET='', SPEKTR_ADMIN_STATE_DIR=str(directory / 'login'), SPEKTR_ADMIN_DEV='1', SPEKTR_PUBLICATION_DIR=str(directory / 'publications'))
             sessions = directory / 'sessions'
             sessions.mkdir()
             log = (directory / 'php.log').open('w+')
             process = subprocess.Popen([php, '-d', f'session.save_path={sessions}', '-S', f'127.0.0.1:{port}', '-t', str(ROOT), str(ROOT / 'tools/php-router.php')], cwd=ROOT, env=environment, stdout=log, stderr=log)
-            opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+            opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(CookieJar()))
             base = f'http://127.0.0.1:{port}'
             csrf_token = ''
 
@@ -135,9 +138,14 @@ def run():
             if video:
                 status, chunk = http('/assets/' + video.name, headers={'Range':'bytes=0-15'})
                 assert status == 206 and len(chunk) == 16
+            status, publication = api('publish', {})
+            assert status == 200, publication
+            assert publication['pages'] > 20
+            assert http('/about/')[0] == 200
+            assert http('/content/articles.json')[0] == 404
             assert api('logout', {})[0] == 200
             assert api('sections')[0] == 401
-            print('OK: login, CSRF, CRUD, duplicate paths, stale edits, private files, video ranges and logout.')
+            print('OK: login, CSRF, CRUD, duplicate paths, stale edits, private files, video ranges, publication and logout.')
         finally:
             if process:
                 process.terminate()
@@ -148,7 +156,7 @@ def run():
                     process.wait()
             if created:
                 # The name is generated above, never accepted from arguments/configuration.
-                sql(f'DROP DATABASE `{database}`;')
+                sql(f"DROP DATABASE `{database}`; DROP USER IF EXISTS '{app_user}'@'127.0.0.1';")
 
 
 if __name__ == '__main__':

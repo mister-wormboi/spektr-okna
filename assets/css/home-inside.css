@@ -13,7 +13,7 @@
 .home-inside-copy p { max-width:31ch; margin:0; color:var(--muted); font-size:16px; }
 .home-inside .inside-panel { position:absolute; inset:0; pointer-events:none; }
 .home-inside :is(.inside-controls,.inside-legend,.inside-status,.inside-view-tools,.inside-inspector,.inside-selection-arrow,.inside-arrow-label) { display:none!important; }
-.home-inside .inside-story-canvas { position:absolute; inset:140px 0 13% 37%; opacity:0; }
+.home-inside .inside-story-canvas { position:absolute; inset:140px 4% 13% 33%; opacity:0; }
 .home-inside.is-ready .inside-story-canvas { opacity:1; }
 .home-inside canvas { display:block; width:100%; height:100%; pointer-events:none; }
 .home-inside-loading { position:absolute; top:45%; left:42%; right:0; text-align:center; color:var(--muted); font-size:14px; }

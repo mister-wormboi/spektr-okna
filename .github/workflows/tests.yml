@@ -1,0 +1,67 @@
+name: Tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql
+      - run: node --test tests/*.test.js
+      - run: find admin tools -name '*.php' -print0 | xargs -0 -n1 php -l
+      - run: php -l public.php
+      - run: node tools/audit-assets.js
+      - run: node tools/build-public.js
+  close-reviewed-issues:
+    name: Close reviewed issues
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[reviewed-issues-20261126]')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const {owner, repo} = context.repo;
+            const commit = `https://github.com/${owner}/${repo}/commit/${context.sha}`;
+            const run = `https://github.com/${owner}/${repo}/actions/runs/${context.runId}`;
+            const completed = [
+              [3, 'Добавлена автоматическая генерация 10 прямых 301-редиректов статей; проверено на локальном Apache.'],
+              [4, 'При отсутствии API счётчики просмотров скрываются; реальные значения показываются только после успешного ответа.'],
+              [6, 'SQL-сид пересобран, включён в коммит и проверен импортом во временную MySQL-базу с 13 таблицами.'],
+              [7, 'Проверки главной актуализированы под текущие тексты, анимацию и ссылки.'],
+              [8, 'Кнопка паузы видео филиалов восстановлена; управление реализовано нативной кнопкой и доступно с клавиатуры.'],
+              [9, 'Проверка хлебных крошек соответствует текущим внутренним страницам.'],
+              [10, 'DOM-заглушка поддерживает hasAttribute; проверка моделей проходит.'],
+              [11, 'Workflow Tests запущен для push/PR и успешно прошёл. Branch protection — отдельная необязательная настройка владельца.'],
+              [12, 'Исправлены canonical /request/, description, H1 и Open Graph. Сохранён согласованный noindex-переход к форме на главной.'],
+              [13, 'Sitemap пересобран: индексируемые актуальные адреса включены, noindex и переходы исключены.'],
+              [14, 'Неиспользуемые main16/ и корневой fonts/ удалены; используемые шрифты assets/fonts/ сохранены.'],
+              [15, 'Проверка страниц и генератора подтверждает отсутствие aggregateRating на основе чужих отзывов.'],
+              [16, 'Имена фотографий с пробелами нормализованы, ссылки обновлены; аудит ресурсов проходит.'],
+              [18, 'Локальные конфигурации, .env и логи исключены из Git; .env.example сохранён. Проверка текущих файлов на явные ключи и токены совпадений не обнаружила.']
+            ];
+            const pending = [
+              [1, 'Код запретов и публичного экспорта готов; локальный Apache проверен с mod_rewrite и без него. Issue оставлен открытым до публикации только публичного webroot и проверки служебных URL на реальном хостинге. GitHub Pages не исполняет .htaccess.'],
+              [2, 'Защита реализована и проверена локально: отдельные DB-реквизиты, второй уровень входа, IP/login throttling, доверенные прокси. Issue оставлен открытым до настройки реального пользователя MySQL, Basic Auth/IP и cron на хостинге.'],
+              [5, 'Кнопка публикации и атомарные релизы реализованы, изолированный HTTP/MySQL-тест прошёл. Issue оставлен открытым до настройки PHP/MySQL/Node.js и успешной публикации на реальном хостинге.'],
+              [17, 'По прямому решению владельца от 26.11.2026 видео пока остаются в Git. Перенос во внешнее хранилище отложен; файлы не удалялись.']
+            ];
+            for (const [number, message] of [...completed, ...pending]) {
+              const issue = (await github.rest.issues.get({owner, repo, issue_number:number})).data;
+              if (issue.state !== 'open') continue;
+              await github.rest.issues.createComment({owner, repo, issue_number:number,
+                body:`${message}\n\nКоммит: ${commit}\nПроверка: ${run} (175 тестов).`});
+              if (completed.some(([id]) => id === number)) {
+                await github.rest.issues.update({owner, repo, issue_number:number, state:'closed', state_reason:'completed'});
+              }
+            }

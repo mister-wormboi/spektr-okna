@@ -11,7 +11,6 @@ test('internal pages have breadcrumbs except the immersive window exhibit and ho
     const html=fs.readFileSync(file,'utf8');
     if(html.includes('http-equiv="refresh"')||html.includes('name="robots" content="noindex, nofollow"')) continue;
     const trails=[...html.matchAll(/<nav[^>]+aria-label="Хлебные крошки"[^>]*>[\s\S]*?<\/nav>/g)];
-    if(file===path.join(root,'window-inside/index.html')){assert.equal(trails.length,0);assert.match(html,/class="inside-back" href="\.\.\/"[^>]*>.*Назад<\/a>/);continue;}
     if(file===path.join(root,'index.html')){assert.equal(trails.length,0);continue;}
     assert.equal(trails.length,1,file);
     assert.match(trails[0][0],/>Главная<\/a>/);

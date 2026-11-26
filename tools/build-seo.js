@@ -35,11 +35,12 @@ function applySeo() {
     const route = '/' + relative;
     const url = absolute(relative);
     const redirect = html.match(/http-equiv="refresh"\s+content="[^;]+;\s*url=([^"]+)"/i);
-    const canonical = (redirect ? new URL(redirect[1], url).href : url).split('#')[0];
+    const canonical = (route === '/request/' ? url : redirect ? new URL(redirect[1], url).href : url).split('#')[0];
     const metadata = config.pages[route];
     if (metadata) {
       html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${escape(metadata.title)}</title>`);
-      html = html.replace(/<meta\s+name="description"\s+content="[^"]*"\s*\/?\s*>/, `<meta name="description" content="${escape(metadata.description)}">`);
+      const descriptionTag = `<meta name="description" content="${escape(metadata.description)}">`;
+      html = /<meta\s+name="description"/.test(html) ? html.replace(/<meta\s+name="description"\s+content="[^"]*"\s*\/?\s*>/, descriptionTag) : html.replace('</head>', descriptionTag + '\n</head>');
     }
     const title = plain(html.match(/<title>([\s\S]*?)<\/title>/)?.[1] || 'Спектр');
     const description = html.match(/name="description"\s+content="([^"]*)"/)?.[1] || '';
@@ -56,7 +57,7 @@ function applySeo() {
     });
     const graph = [];
     if (!redirect) {
-      indexable.push(url);
+      if (!/<meta[^>]+name=["']robots["'][^>]+content=["'][^"']*noindex/i.test(html)) indexable.push(url);
       graph.push({ '@type': 'WebPage', '@id': url + '#webpage', url, name: title, description: plain(description), inLanguage: 'ru-RU', isPartOf: { '@id': absolute('#website') }, about: { '@id': absolute('#organization') } });
       if (route === '/' || route === '/about/') {
         graph.push({ '@type': 'Organization', '@id': absolute('#organization'), name: config.name, url: config.siteUrl, logo: absolute('assets/logo-light.webp'), telephone: config.telephone, foundingDate: '2004', areaServed: [...new Set(branches.map(b => b.city))] });

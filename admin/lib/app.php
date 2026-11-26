@@ -25,11 +25,14 @@ function config(): array {
     $local = dirname(__DIR__, 2) . '/.data/admin-config.php';
     $overrides = is_file($local) ? require $local : [];
     if (!is_array($overrides)) throw new RuntimeException('Invalid configuration');
-    $defaults = ['host' => '127.0.0.1', 'port' => '3306', 'name' => 'spektr_okna', 'user' => 'root', 'password' => '', 'socket' => ''];
+    $defaults = ['host' => '127.0.0.1', 'port' => '3306', 'name' => 'spektr_okna', 'user' => '', 'password' => '', 'socket' => ''];
     $defaults = array_replace($defaults, $overrides);
     foreach ($defaults as $key => $value) {
         $env = getenv('SPEKTR_DB_' . strtoupper($key));
         $defaults[$key] = $env === false ? $value : $env;
+    }
+    if ($defaults['user'] === '' || strtolower($defaults['user']) === 'root' || $defaults['password'] === '') {
+        throw new RuntimeException('Configure a dedicated database user and a nonempty password.');
     }
     $config = $defaults;
     foreach (['host', 'name', 'socket'] as $key) {
@@ -142,35 +145,76 @@ function validate_page(array $input, string $section): array {
     return $result;
 }
 
-// A single locked file per remote address makes login throttling work across sessions.
-function login_attempt(string $login, string $password): array {
+// Forwarded headers are accepted only from explicitly trusted, exact proxy IPs.
+function client_ip(): string {
+    $remote = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+    $trusted = array_filter(array_map('trim', explode(',', getenv('SPEKTR_TRUSTED_PROXIES') ?: '')));
+    if (!in_array($remote, $trusted, true)) return $remote;
+    $chain = array_map('trim', explode(',', $_SERVER['HTTP_X_FORWARDED_FOR'] ?? ''));
+    $chain[] = $remote;
+    foreach (array_reverse($chain) as $ip) {
+        if (!filter_var($ip, FILTER_VALIDATE_IP)) return $remote;
+        if (!in_array($ip, $trusted, true)) return $ip;
+    }
+    return $remote;
+}
+function login_directory(): string {
     $directory = getenv('SPEKTR_ADMIN_STATE_DIR') ?: dirname(__DIR__, 2) . '/.data/admin-login';
     if (!is_dir($directory) && !mkdir($directory, 0700, true) && !is_dir($directory)) throw new RuntimeException('Cannot create login state');
-    $filename = $directory . '/' . hash('sha256', $_SERVER['REMOTE_ADDR'] ?? 'unknown') . '.json';
-    $handle = fopen($filename, 'c+');
-    if (!$handle || !flock($handle, LOCK_EX)) throw new RuntimeException('Cannot lock login state');
+    return $directory;
+}
+function prune_login_state(): int {
+    $directory = login_directory();
+    $gate = fopen($directory . '/cleanup.lock', 'c+');
+    if (!$gate || !flock($gate, LOCK_EX)) throw new RuntimeException('Cannot lock cleanup');
+    $removed = 0;
     try {
-        $attempts = json_decode(stream_get_contents($handle) ?: '[]', true);
-        $attempts = array_values(array_filter(is_array($attempts) ? $attempts : [], fn($time) => is_int($time) && $time > time() - 900));
-        if (count($attempts) >= 10) return ['status' => 429, 'error' => 'Слишком много попыток. Повторите через 15 минут.'];
+        foreach (glob($directory . '/*.json') ?: [] as $file) {
+            if (filemtime($file) < time() - 900 && unlink($file)) $removed++;
+        }
+    } finally { flock($gate, LOCK_UN); fclose($gate); }
+    return $removed;
+}
+function login_attempt(string $login, string $password): array {
+    $directory = login_directory();
+    $gate = fopen($directory . '/cleanup.lock', 'c+');
+    if (!$gate || !flock($gate, LOCK_SH)) throw new RuntimeException('Cannot lock login gate');
+    $keys = ['ip:' . client_ip(), 'login:' . strtolower($login)];
+    $filenames = array_map(fn($key) => $directory . '/' . hash('sha256', $key) . '.json', $keys);
+    sort($filenames);
+    $handles = []; $attempts = [];
+    try {
+        foreach ($filenames as $filename) {
+            $handle = fopen($filename, 'c+');
+            if (!$handle || !flock($handle, LOCK_EX)) throw new RuntimeException('Cannot lock login state');
+            $handles[] = $handle;
+            $values = json_decode(stream_get_contents($handle) ?: '[]', true);
+            $attempts[] = array_values(array_filter(is_array($values) ? $values : [], fn($time) => is_int($time) && $time > time() - 900));
+        }
+        foreach ($attempts as $values) if (count($values) >= 10) return ['status' => 429, 'error' => 'Слишком много попыток. Повторите через 15 минут.'];
         $statement = db()->prepare('SELECT id, login, password_hash, is_active FROM admins WHERE login = ?');
         $statement->execute([$login]);
         $admin = $statement->fetch();
         $valid = password_verify($password, $admin['password_hash'] ?? '$2y$12$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.');
         if (!$admin || !$valid || !(bool)$admin['is_active']) {
-            $attempts[] = time();
+            foreach ($attempts as &$values) $values[] = time();
+            unset($values);
             $result = ['status' => 401, 'error' => 'Неверный логин или пароль.'];
         } else {
-            $attempts = [];
+            $attempts = [[], []];
             session_regenerate_id(true);
             $_SESSION['admin_id'] = (int)$admin['id'];
             $_SESSION['last_seen'] = time();
             $_SESSION['csrf'] = bin2hex(random_bytes(32));
             $result = ['status' => 200, 'admin' => ['id' => (int)$admin['id'], 'login' => $admin['login']], 'csrf' => $_SESSION['csrf']];
         }
-        rewind($handle);
-        ftruncate($handle, 0);
-        fwrite($handle, json_encode($attempts, JSON_THROW_ON_ERROR));
+        foreach ($handles as $i => $handle) {
+            rewind($handle); ftruncate($handle, 0);
+            if (fwrite($handle, json_encode($attempts[$i], JSON_THROW_ON_ERROR)) === false) throw new RuntimeException('Cannot persist throttle');
+        }
         return $result;
-    } finally { flock($handle, LOCK_UN); fclose($handle); }
+    } finally {
+        foreach (array_reverse($handles) as $handle) { flock($handle, LOCK_UN); fclose($handle); }
+        flock($gate, LOCK_UN); fclose($gate);
+    }
 }

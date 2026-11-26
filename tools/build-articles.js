@@ -96,4 +96,5 @@ articles.forEach(article => {
 console.log(`Built article listing and ${articles.length} article pages.`);
 
 // Preserve publication metadata after regenerating the visible content.
+require('./article-redirects').writeRedirects();
 require('./build-seo').applySeo();

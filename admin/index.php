@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require __DIR__ . "/lib/access.php";
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
@@ -25,7 +26,7 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-sr
       <h1>Всё начинается<br>с одной правки.</h1>
       <p>Войдите, чтобы управлять страницами и записями сайта.</p>
       <noscript><p>Для работы админки включите JavaScript в браузере.</p></noscript>
-      <label>Логин<input name="login" autocomplete="username" value="admin" required maxlength="64"></label>
+      <label>Логин<input name="login" autocomplete="username" required maxlength="64"></label>
       <label>Пароль<input name="password" type="password" autocomplete="current-password" required></label>
       <p class="form-error" id="loginError" role="alert" hidden></p>
       <button class="button primary" type="submit" id="loginButton">Войти в админку <span aria-hidden="true">↗</span></button>
@@ -36,7 +37,7 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-sr
   <div class="workspace" id="workspace" hidden>
     <header class="app-header">
       <a class="brand" href="./">СПЕКТР<span>Управление сайтом</span></a>
-      <div class="account-actions"><a class="site-link" href="../" target="_blank" rel="noopener">Открыть сайт ↗</a><span class="user-badge" id="userBadge"></span><button class="text-button" id="logoutButton">Выйти</button></div>
+      <div class="account-actions"><a class="site-link" href="../" target="_blank" rel="noopener">Открыть сайт ↗</a><button class="button primary" id="publishButton" type="button">Опубликовать сайт</button><span class="user-badge" id="userBadge"></span><button class="text-button" id="logoutButton">Выйти</button></div>
     </header>
     <div class="workspace-heading"><div><span class="eyebrow">ВАШ САЙТ ПОД РУКОЙ</span><h1>Содержание сайта<span>.</span></h1></div><p>Выберите раздел, откройте страницу<br>и добавьте то, что важно.</p></div>
     <nav class="section-tabs" id="sectionTabs" aria-label="Разделы сайта"></nav>
@@ -51,7 +52,7 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-sr
         <div class="empty-state"><span class="empty-mark">↖</span><h2>Выберите страницу</h2><p>Её содержимое появится здесь.</p></div>
       </section>
     </div>
-    <footer class="app-footer"><span>СПЕКТР / РЕДАКТОР САЙТА</span><span>Изменения сохраняются в базе данных. Публикация на сайт подключается отдельно.</span></footer>
+    <footer class="app-footer"><span>СПЕКТР / РЕДАКТОР САЙТА</span><span>Изменения сохраняются в базе данных. Нажмите «Опубликовать сайт», чтобы применить сохранённые изменения.</span></footer>
   </div>
   <dialog id="confirmDialog" class="confirm-dialog"><form method="dialog"><span class="eyebrow">ПРОВЕРИМ ПЕРЕД ДЕЙСТВИЕМ</span><h2 id="confirmTitle">Удалить запись?</h2><p id="confirmText"></p><div class="dialog-actions"><button class="button" value="cancel" autofocus>Отмена</button><button class="button danger" id="confirmAccept" value="accept">Удалить</button></div></form></dialog>
 </body>

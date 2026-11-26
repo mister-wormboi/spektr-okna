@@ -21,4 +21,5 @@ if check.returncode:
 root = Path(__file__).resolve().parent.parent
 os.chdir(root)
 print(f'Сайт:    http://127.0.0.1:{args.port}/\nАдминка: http://127.0.0.1:{args.port}/admin/\nОстановка: Ctrl+C', flush=True)
+os.environ['SPEKTR_ADMIN_DEV'] = '1'
 os.execv(php, [php, '-S', f'127.0.0.1:{args.port}', '-t', str(root), str(root / 'tools/php-router.php')])

@@ -10,6 +10,9 @@ foreach ($parts as $part) {
         http_response_code(404); exit('Not found');
     }
 }
+if (!str_starts_with($route, '/admin') && is_file((getenv('SPEKTR_PUBLICATION_DIR') ?: $root . '/.data/publications') . '/current.json') && (!str_starts_with($route, '/assets/') || $route === '/assets/js/products-data.js')) {
+    require $root . '/public.php'; return true;
+}
 $target = realpath($root . '/' . ltrim($route, '/'));
 if ($target === false || ($target !== $root && !str_starts_with($target, $root . DIRECTORY_SEPARATOR))) { http_response_code(404); exit('Not found'); }
 if ($route === '/admin') { header('Location: /admin/', true, 302); exit; }

@@ -7,7 +7,7 @@ const main = read('index.html').match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
 
 test('home leads from products and evidence to calculation, request and practical questions',()=>{
   const order=[...main.matchAll(/<section\b[^>]*class="([^"]+)"[^>]*>/g)].map(match=>match[1]);
-  assert.deepEqual(order,['hero-cinema','catalog home-catalog','project-examples','reviews','before-after-section','window-story','calculator-section','request-section','guides','home-contact']);
+  assert.deepEqual(order,['hero-cinema','catalog home-catalog','project-examples','reviews','before-after-section','window-story home-inside inside-journey','calculator-section','request-section','guides','home-contact']);
   assert.equal((main.match(/<section\b/g)||[]).length,10);
   assert.equal((main.match(/data-themed-request/g)||[]).length,1);
 });
@@ -73,7 +73,7 @@ test('home action links use northeast arrows without changing directional contro
   for (const link of main.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)) {
     assert.doesNotMatch(link[1], /[←→↑↓↘↙↖]/);
   }
-  for (const selector of ['window-story-skip', 'home-contact-all']) {
+  for (const selector of ['home-inside-link', 'home-contact-all']) {
     assert.match(main, new RegExp(`class="${selector}"[^>]*>[\\s\\S]*?<span aria-hidden="true">↗<\\/span><\\/a>`));
   }
   assert.match(main, /class="catalog-more" href="calculator\/">Более подробный расчёт <span>↗<\/span><\/a>/);
@@ -92,14 +92,14 @@ test('home keeps concrete headings and removes the selected explanations', () =>
     assert.ok(heading, id);
     assert.equal(heading[1].replace(/<br\s*\/?>/g, ' ').replace(/<[^>]+>/g, ''), title);
   }
-  assert.match(main, /<div class="project-examples-footer">\s*<p class="project-examples-note">Фотографии с реальных объектов:<br>квартиры, частные дома и другие помещения<\/p>\s*<a class="catalog-more solutions-more"/);
-  for (const id of ['windowStoryTitle', 'catalogTitle', 'beforeAfterTitle', 'projectExamplesTitle', 'reviewsTitle', 'calculatorTitle']) {
+  assert.match(main, /<div class="project-examples-footer">\s*<p class="project-examples-note">Фотографии с реальных объектов:<br>квартиры, частные дома и коммерческие помещения<\/p>\s*<a class="catalog-more solutions-more"/);
+  for (const id of ['catalogTitle', 'beforeAfterTitle', 'projectExamplesTitle', 'reviewsTitle', 'calculatorTitle']) {
     const heading = main.match(new RegExp(`<h2 id="${id}">([\\s\\S]*?)<\\/h2>\\s*<\\/div>`));
     assert.ok(heading, id);
   }
   assert.doesNotMatch(main, /class="eyebrow"|>FAQ</);
   assert.equal((main.match(/<h1\b/g) || []).length, 1);
-  assert.match(main, /<h1 id="heroTitle">Производим и устанавливаем МПК<br><em class="heading-accent">по вашим размерам<\/em><\/h1>\s*<a class="hero-cinema-call"/);
+  assert.match(main, /<h1 id="heroTitle">Производим и устанавливаем металлопластиковые конструкции<br><em class="heading-accent">по вашим размерам<\/em><\/h1>\s*<a class="hero-cinema-call"/);
   assert.doesNotMatch(main, /home-hero-lead|hero-cinema-kicker/);
 });
 

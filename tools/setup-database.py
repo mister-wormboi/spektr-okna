@@ -42,17 +42,19 @@ def sql_text(value):
 def main():
     parser = argparse.ArgumentParser(description='Создание и наполнение MySQL для сайта «Спектр».')
     parser.add_argument('--database', default='spektr_okna')
-    parser.add_argument('--user', default='root', help='Пользователь MySQL; по умолчанию root')
+    parser.add_argument('--user', required=True, help='Пользователь MySQL для импорта')
     parser.add_argument('--host', default='127.0.0.1')
     parser.add_argument('--port', type=int, default=3306)
     parser.add_argument('--socket', help='Подключиться через Unix socket вместо TCP')
     parser.add_argument('--existing-database', action='store_true', help='Не создавать БД (например, на хостинге)')
-    parser.add_argument('--admin-login', default='admin')
+    parser.add_argument('--admin-login', default=None)
     parser.add_argument('--no-admin', action='store_true', help='Только импорт страниц, без создания администратора')
     args = parser.parse_args()
     if not re.fullmatch(r'[A-Za-z0-9_]{1,64}', args.database):
         parser.error('Имя БД: 1–64 латинских буквы, цифры или подчёркивания.')
-    if not re.fullmatch(r'[A-Za-z0-9_.-]{1,64}', args.admin_login):
+    if not args.no_admin and not args.admin_login:
+        args.admin_login = 'editor-' + __import__('secrets').token_hex(6)
+    if args.admin_login and not re.fullmatch(r'[A-Za-z0-9_.-]{1,64}', args.admin_login):
         parser.error('Логин: 1–64 латинских буквы, цифры или символы _ . -')
     mysql = shutil.which('mysql')
     if not mysql:
@@ -110,7 +112,7 @@ def main():
         print(f'База {args.database} готова. Страницы импортированы; существующие записи сохранены.')
         if password_hash:
             print(f'Создан администратор: {args.admin_login}. Пароль сохранён только как bcrypt-хеш.')
-        print('Сайт пока читает локальные файлы. Подключение PHP и админки — отдельный следующий шаг.')
+        print('Настройте отдельного пользователя приложения и публикацию по admin/README.md.')
 
 
 if __name__ == '__main__':

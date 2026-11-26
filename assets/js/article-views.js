@@ -1,5 +1,6 @@
 (() => {
   const counters = [...document.querySelectorAll('[data-article-views]')];
+  counters.forEach(node => { node.hidden = true; });
   if (!counters.length || typeof fetch !== 'function') return;
   const current = document.querySelector('[data-article-view]');
   const format = new Intl.NumberFormat('ru-RU');
@@ -25,7 +26,7 @@
           const result = await response.json();
           display(result.slug, result.views);
         }
-      } catch { /* Keep the visible icon and unavailable placeholder. */ }
+      } catch { /* Leave unavailable counters hidden. */ }
     }
     try {
       const response = await fetch('/api/article-views', { credentials: 'same-origin', cache: 'no-store' });

@@ -389,6 +389,13 @@
       finally {$('loginButton').disabled = false;}
     });
   });
+  $('publishButton').addEventListener('click', () => run(async () => {
+    if (state.busy) return;
+    if (state.dirty) { notice('Сначала сохраните изменения страницы.', true); return; }
+    const button = $('publishButton'); button.disabled = true; state.busy = true; button.textContent = 'Публикуем…';
+    try { const result = await request('publish', {}); notice('Сайт опубликован. Страниц: ' + result.pages); }
+    finally { button.disabled = false; state.busy = false; button.textContent = 'Опубликовать сайт'; }
+  }));
   $('logoutButton').addEventListener('click',() => run(async () => {
     if (state.busy || !await canLeave()) return;
     await request('logout',{});state.admin = null;state.page = null;state.pages = [];state.dirty = false;state.csrf = '';showLogin();

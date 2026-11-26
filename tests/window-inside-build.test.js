@@ -10,7 +10,7 @@ test('gallery construction allocates only the requested model, while the story k
  const start=source.indexOf('\n',source.indexOf('export function createInsideExhibit(host)'));
  const body=source.slice(start,source.indexOf('  const initialVisibility='));
  for(const part of [undefined,'frame','profile','glass','hardware']){
-  const state={THREE,box,host:{dataset:{galleryModel:part},closest(){return null;}},matchMedia:()=>({matches:false}),navigator:{},createRenderer:()=>({shadowMap:{}}),environment:()=>null,surfaceTexture:()=>new THREE.Texture(),getComputedStyle:()=>({getPropertyValue:()=>''}),document:{createElement:()=>({className:'',getContext:()=>({createRadialGradient:()=>({addColorStop(){}}),fillRect(){}})})}};
+  const state={THREE,box,host:{dataset:{galleryModel:part},hasAttribute(name){return name==='data-gallery-model' && part!==undefined;},closest(){return null;}},matchMedia:()=>({matches:false}),navigator:{},createRenderer:()=>({shadowMap:{}}),environment:()=>null,surfaceTexture:()=>new THREE.Texture(),getComputedStyle:()=>({getPropertyValue:()=>''}),document:{createElement:()=>({className:'',getContext:()=>({createRadialGradient:()=>({addColorStop(){}}),fillRect(){}})})}};
   vm.createContext(state);
   const result=vm.runInContext('(function(){'+body+'\nreturn {models,lowPower,shadows:renderer.shadowMap.enabled,transmission:glass.transmission};})()',state);
   const {models}=result;
