@@ -82,6 +82,7 @@ function applySeo() {
   }
   fs.writeFileSync(path.join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexable.sort().map(url => `  <url><loc>${escape(url)}</loc></url>`).join('\n')}\n</urlset>\n`);
   fs.writeFileSync(path.join(root, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /tools/\nDisallow: /tests/\nDisallow: /templates/\nDisallow: /content/\nDisallow: /docs/\n\nSitemap: ${absolute('sitemap.xml')}\n`);
+  require('./add-metrika').addMetrika();
   return indexable.length;
 }
 module.exports = { applySeo, branchSchema };

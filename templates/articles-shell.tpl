@@ -3,6 +3,7 @@
 <head>
 
   <meta charset="utf-8">
+  <script src="{{prefix}}assets/js/metrika.js?v=20261126" async></script>
   <script src="{{prefix}}assets/js/theme.js"></script>
   <link rel="stylesheet" href="{{prefix}}assets/css/fonts.css?v=20261105-font-pair">
   <meta name="viewport" content="width=device-width, initial-scale=1">
