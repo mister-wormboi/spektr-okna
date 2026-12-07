@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="{{prefix}}assets/css/articles.css?v=20261024-cards">
   {{detail_css}}
   <link rel="stylesheet" href="{{prefix}}assets/css/header-refresh.css?v=20261207-consistency">
-  <script src="{{prefix}}assets/js/header.js?v=20261206-nav" defer></script>
+  <script src="{{prefix}}assets/js/header.js?v=20261207-catalog-links" defer></script>
   <link rel="stylesheet" href="{{prefix}}assets/css/footer.css?v=20261207-consistency">
   <link rel="stylesheet" href="{{prefix}}assets/css/layout.css?v=20261207-trails">
   <link rel="stylesheet" href="{{prefix}}assets/css/theme.css?v=20261207-consistency">
@@ -51,14 +51,14 @@
             <summary>Продукция</summary>
             <div class="header-products-links">
               <a href="{{prefix}}catalog/">Вся продукция</a>
-              <a href="{{prefix}}catalog/okna/">Пластиковые окна</a>
-              <a href="{{prefix}}catalog/?category=balconies">Балконы и лоджии</a>
-              <a href="{{prefix}}catalog/?category=aluminium">Алюминиевые конструкции</a>
-              <a href="{{prefix}}catalog/?category=doors">Двери</a>
-              <a href="{{prefix}}catalog/?category=gates">Ворота и рольставни</a>
-              <a href="{{prefix}}catalog/?category=ceilings">Натяжные потолки</a>
-              <a href="{{prefix}}catalog/?category=blinds">Рулонные шторы</a>
-              <a href="{{prefix}}catalog/?category=components">Комплектующие</a>
+              <a href="{{prefix}}catalog/?category=windows#catalog-products">Пластиковые окна</a>
+              <a href="{{prefix}}catalog/?category=balconies#catalog-products">Балконы и лоджии</a>
+              <a href="{{prefix}}catalog/?category=aluminium#catalog-products">Алюминиевые конструкции</a>
+              <a href="{{prefix}}catalog/?category=doors#catalog-products">Двери</a>
+              <a href="{{prefix}}catalog/?category=gates#catalog-products">Ворота и рольставни</a>
+              <a href="{{prefix}}catalog/?category=ceilings#catalog-products">Натяжные потолки</a>
+              <a href="{{prefix}}catalog/?category=blinds#catalog-products">Рулонные шторы</a>
+              <a href="{{prefix}}catalog/?category=components#catalog-products">Комплектующие</a>
             </div>
           </details>
           <a href="{{prefix}}solutions/">Наши работы</a>

@@ -28,6 +28,7 @@ if (typeof document !== 'undefined') (() => {
   const collectionNav = document.querySelector('#catalogCollections');
   const priceGuide = document.querySelector('#catalogPriceGuide');
   const dialog = document.querySelector('#productDialog');
+  const headerLinks = Array.from(document.querySelectorAll('.header-products-links a'));
   const params = new URLSearchParams(window.location.search);
   let category = categories.some(item=>item.id===params.get('category')) ? params.get('category') : 'all';
   let collection = collections.some(item=>item.id===params.get('collection')) && category==='windows' ? params.get('collection') : null;
@@ -62,6 +63,11 @@ if (typeof document !== 'undefined') (() => {
       else link.removeAttribute('aria-current');
     });
     nav.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.category===category)));
+    headerLinks.forEach(link => {
+      const linkedCategory = new URL(link.href).searchParams.get('category') || 'all';
+      if (linkedCategory === category) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
     collectionNav.hidden=Boolean(task)||category!=='windows'||!collection;
     collectionNav.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.collection===collection)));
     const guide=window.SPEKTR_PRICE_GUIDES[category];
@@ -90,6 +96,16 @@ if (typeof document !== 'undefined') (() => {
   sort.addEventListener('change',()=>{limit=9;render();});
   reset.addEventListener('click',resetAll);
   more.addEventListener('click',()=>{limit+=9;render();});
+  for (const link of headerLinks) {
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const target = new URL(link.href);
+      if (target.pathname !== window.location.pathname || target.search !== window.location.search) return;
+      const id = target.searchParams.get('category');
+      if (id) selectDirection(id);
+      else resetAll();
+    });
+  }
   grid.addEventListener('click',event=>{
     const direction=event.target.closest('[data-direction]');
     if(direction){selectDirection(direction.dataset.direction);document.querySelector('#fullCatalogTitle').focus();return;}

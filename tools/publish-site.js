@@ -57,6 +57,7 @@ function publish(records, stateDirectory) {
     const requestPolicy = home.match(/<p class="request-fallback"><a class="request-policy"[^>]*>[^<]+<\/a><\/p>/)?.[0];
     const quickEstimateSection = /<section class="quick-estimate"[^>]*>[\s\S]*?<\/section>/;
     const quickEstimate = home.match(quickEstimateSection)?.[0];
+    const warrantyFact = home.match(/<div><strong>Гарантия от производителя<\/strong><span>[^<]+<\/span><\/div>/)?.[0];
     const extraContactsSection = /<section class="wrap contacts-extra"[^>]*>[\s\S]*?<\/section>/;
     const extraContacts = fs.readFileSync(path.join(source, 'contacts/index.html'), 'utf8').match(extraContactsSection)?.[0];
     for (const row of published) {
@@ -67,7 +68,7 @@ function publish(records, stateDirectory) {
       if (typeof row.content?.main_html==='string' && !row.content.article) html=html.replace(/<main\b[^>]*>[\s\S]*?<\/main>/,()=>row.content.main_html);
       if (row.path==='/') {
         let header = row.content?.header_html;
-        if (header && currentNavigation && (header.includes('header-calculator-link') || oldTagline.test(header))) {
+        if (header && currentNavigation) {
           header = header.replace(oldTagline, '').replace(headerNav, () => currentNavigation);
         }
         for (const [tag, markup] of [['header', header], ['footer', row.content?.footer_html]]) {
@@ -134,7 +135,14 @@ function publish(records, stateDirectory) {
       if (row.path === '/contacts/' || row.path === '/dileram/') {
         html = html.replace(/^[ \t]*<button class="hero-video-toggle"[^>]*>[\s\S]*?<\/button>[ \t]*\r?\n?/m, '');
       }
+      if (row.path === '/' || row.path === '/dileram/') {
+        html = html.replace(/(<a class="home-category-card" href="(?:\.\.\/)?catalog\/)(?:okna\/|\?category=([a-z]+))"/g,
+          (_, link, category) => `${link}?category=${category || 'windows'}#catalog-products"`);
+      }
       if (row.path === '/') {
+        if (warrantyFact) {
+          html = html.replace('<div><strong>По размерам проёма</strong><span>для квартиры, дома или бизнеса</span></div>', () => warrantyFact);
+        }
         html = html.replace(quickEstimateSection, section => section.replace('class="quick-estimate-intro"', 'class="home-section-heading"'));
         if (quickEstimate && !quickEstimateSection.test(html)) {
           html = html.replace(/<section class="calculator-section"[^>]*id="calculator"[^>]*>/, match => quickEstimate + '\n\n    ' + match);

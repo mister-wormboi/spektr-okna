@@ -2,6 +2,14 @@
 (() => {
   const header = document.querySelector('.site-header');
   if (!header) return;
+  if (window.location?.protocol === 'file:') {
+    for (const link of document.querySelectorAll('.site-header a[href], .home-category-card[href], .home-catalog .catalog-more[href]')) {
+      const target = new URL(link.href);
+      if (target.protocol !== 'file:' || !target.pathname.endsWith('/')) continue;
+      target.pathname += 'index.html';
+      link.href = target.href;
+    }
+  }
   const menu = header.querySelector('#headerMenu');
   const toggle = header.querySelector('.header-menu-toggle');
   if (!menu || !toggle) return;

@@ -50,7 +50,7 @@ test('hero contains three company facts and no former lower toolbar or separate 
   assert.equal((facts.match(/<strong>/g) || []).length, 3);
   assert.match(facts, /С 2004 года/);
   assert.match(facts, /6 офисов продаж<\/strong><span>Ростовская область и Краснодарский край/);
-  assert.match(facts, /По размерам проёма<\/strong><span>для квартиры, дома или бизнеса/);
+  assert.match(facts, /Гарантия от производителя<\/strong><span>Условия уточняйте при заказе/);
   assert.doesNotMatch(facts, /<a\b/);
   assert.doesNotMatch(main, /benefits-strip|hero-cinema-bottom|hero-cinema-controls/);
   assert.doesNotMatch(hero, /hero-video-toggle|href="#calculator"/);

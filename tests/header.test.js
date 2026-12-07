@@ -15,7 +15,7 @@ test('folding keeps square corners and only keyboard focus can hold the second r
   assert.doesNotMatch(source, /requestAnimationFrame|setInterval|addEventListener\(['"]scroll/);
 });
 
-function setup({ mobile = true, observer = true } = {}) {
+function setup({ mobile = true, observer = true, protocol = 'https:', links = [] } = {}) {
   const classes = new Set(), attributes = {}, events = {}, menuEvents = {}, documentEvents = {};
   let mediaChange, intersection, focused = false;
   const menuItem = {};
@@ -28,9 +28,9 @@ function setup({ mobile = true, observer = true } = {}) {
     before() {},
   };
   const media = { matches: mobile, addEventListener: (_, fn) => { mediaChange = fn; } };
-  const document = { activeElement: null, querySelector: () => header, createElement: () => ({ setAttribute() {} }), addEventListener: (type, fn) => { documentEvents[type] = fn; } };
+  const document = { activeElement: null, querySelector: () => header, querySelectorAll: () => links, createElement: () => ({ setAttribute() {} }), addEventListener: (type, fn) => { documentEvents[type] = fn; } };
   vm.runInNewContext(source, {
-    document, window: { matchMedia: () => media, ...(observer ? { IntersectionObserver: true } : {}) },
+    document, URL, window: { location: { protocol }, matchMedia: () => media, ...(observer ? { IntersectionObserver: true } : {}) },
     IntersectionObserver: class { constructor(fn) { intersection = fn; } observe() {} },
   });
   return { menu, toggle, classes, attributes, document, documentEvents, menuEvents, menuItem,
@@ -39,6 +39,20 @@ function setup({ mobile = true, observer = true } = {}) {
     intersect(value, top = -1) { intersection([{ isIntersecting: value, boundingClientRect: { top } }]); },
   };
 }
+
+test('header links open HTML files in a file preview while preserving category and section', () => {
+  const links = [
+    { href: 'file:///site/catalog/?category=doors#catalog-products' },
+    { href: 'file:///site/#request' },
+    { href: 'tel:+79895175699' },
+  ];
+  setup({ protocol: 'file:', links });
+  assert.deepEqual(links.map(link => link.href), [
+    'file:///site/catalog/index.html?category=doors#catalog-products',
+    'file:///site/index.html#request',
+    'tel:+79895175699',
+  ]);
+});
 
 test('mobile menu starts inaccessible while closed and supports toggle and Escape', () => {
   const s = setup();
@@ -93,13 +107,28 @@ test('shared headers have the requested row order, a labelled disclosure and def
   const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => e.name.startsWith('.') || e.name === 'node_modules' ? [] : e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]);
   for (const file of walk(root).filter(f => f.endsWith('.html') || f.endsWith('articles-shell.tpl'))) {
     const html = fs.readFileSync(file, 'utf8');
-    if (!html.includes('<header class="site-header">')) continue;
+    if (/<meta http-equiv="refresh"/i.test(html)) continue;
+    assert.match(html, /<header class="site-header">/, file);
+    assert.match(html, /assets\/css\/header-refresh\.css\?v=/, file);
     const actions = html.match(/<div class="header-actions">([\s\S]*?)<\/div>/)[1];
     assert.match(actions, /Рассчитать стоимость[\s\S]*?tel:\+79895175699[\s\S]*?Связаться с нами/);
     assert.doesNotMatch(actions, /Калькулятор|Контакты/);
     assert.doesNotMatch(html, /class="header-tagline"/);
     const links = html.match(/<div class="header-links">([\s\S]*?)<\/nav>/)[1];
     assert.match(links, /<details[^>]*>\s*<summary>Продукция<\/summary>[\s\S]*?Вся продукция[\s\S]*?Комплектующие[\s\S]*?<\/details>/);
+    const categories = [...links.split('</details>')[0].matchAll(/href="([^"]+)">[^<]+<\/a>/g)]
+      .map(([, href]) => href.replace(/^\{\{prefix\}\}/, '../../'))
+      .filter(href => href.includes('?category='));
+    const route = file.endsWith('.tpl') ? 'articles/example/index.html' : path.relative(root, file);
+    const pageUrl = new URL(route, 'https://example.test/preview/');
+    const expectedPath = '/preview/catalog/';
+    const categoryUrls = categories.map(href => new URL(href, pageUrl));
+    for (const url of categoryUrls) {
+      assert.equal(url.pathname, expectedPath, file);
+      assert.equal(url.hash, '#catalog-products', file);
+    }
+    assert.deepEqual(categoryUrls.map(url => url.searchParams.get('category')),
+      ['windows', 'balconies', 'aluminium', 'doors', 'gates', 'ceilings', 'blinds', 'components'], file);
     assert.deepEqual([...links.split('</details>')[1].matchAll(/<a[^>]*>([^<]+)<\/a>/g)].map(m => m[1]), ['Наши работы', 'О заводе', 'Дилерам', 'Калькулятор', 'Контакты']);
     const footer = html.match(/<footer class="site-footer">([\s\S]*?)<\/footer>/)?.[1];
     if (footer) {
