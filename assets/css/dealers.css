@@ -1,0 +1,88 @@
+html[data-theme] body:has(> .dealer-main) { padding-top: 0; }
+
+.dealer-hero {
+  isolation: isolate;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  min-height: max(740px, 100svh);
+  padding-block: 176px 32px;
+  background: #171c19;
+  color: #f0f1e9;
+}
+.dealer-media,
+.dealer-media::after,
+.dealer-media :is(img, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.dealer-media { z-index: -1; overflow: hidden; pointer-events: none; }
+.dealer-media :is(img, video) { object-fit: cover; }
+.dealer-media::after {
+  content: "";
+  background: linear-gradient(90deg, #101a16e6, #101a1690), linear-gradient(0deg, #101a16cc, transparent 65%);
+}
+.dealer-media video { opacity: 0; transition: opacity .5s ease; }
+.dealer-hero.is-video-ready video { opacity: 1; }
+
+.dealer-hero-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, .9fr);
+  align-items: center;
+  gap: clamp(32px, 6vw, 80px);
+}
+.dealer-copy h1 { margin: 0; }
+.dealer-copy p { margin: 20px 0 0; max-width: 46ch; color: #dce2d8; }
+.dealer-partnership { display: grid; gap: 20px; }
+.dealer-partnership h2 { margin: 0; font-size: var(--font-size-title); }
+.dealer-partnership a.page-end-action:any-link { width: 100%; }
+.dealer-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 20px 0 0;
+  border-top: 1px solid #ffffff38;
+}
+.dealer-facts li { list-style: none; }
+.dealer-hero a:focus-visible { outline: 2px solid #f0f1e9; outline-offset: 4px; }
+
+.dealer-products, .dealer-details, .dealer-offer { padding-block: var(--space-section); }
+.dealer-products h2 { margin: 0 0 var(--space-content); }
+.dealer-details, .dealer-offer {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  align-items: start;
+  gap: var(--space-content);
+  border-top: 1px solid var(--line);
+}
+.dealer-details h2, .dealer-offer h2 { max-width: 15ch; margin: 0; }
+.dealer-benefits article + article { border-top: 1px solid var(--line); }
+.dealer-benefits article { padding-block: 16px; }
+.dealer-benefits article:first-child { padding-top: 0; }
+.dealer-benefits article:last-child { padding-bottom: 0; }
+.dealer-benefits h3 { margin: 0 0 6px; font-size: var(--font-size-title); }
+.dealer-benefits p { margin: 0; color: var(--muted); line-height: 1.6; }
+.dealer-offer > p { grid-column: 2; margin: 0; color: var(--muted); }
+.dealer-offer a { color: var(--green); text-underline-offset: 4px; }
+
+@media (max-width: 900px) {
+  .dealer-hero { min-height: 0; padding-block: 112px 28px; gap: 28px; }
+  .dealer-hero-grid { grid-template-columns: minmax(0, 1fr); }
+  .dealer-partnership { max-width: 620px; gap: 16px; }
+}
+@media (max-width: 760px) {
+  .dealer-details, .dealer-offer { grid-template-columns: minmax(0, 1fr); }
+  .dealer-details h2, .dealer-offer h2 { max-width: none; }
+  .dealer-offer > p { grid-column: 1; }
+}
+@media (max-width: 540px) {
+  .dealer-facts { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dealer-media video { transition: none; }
+}

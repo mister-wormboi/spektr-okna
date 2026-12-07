@@ -62,5 +62,8 @@ test('home offers every category as a direct schematic link, without product con
   assert.deepEqual(links.map(item=>item[1]).sort(),['windows','balconies','doors','gates','ceilings','blinds','aluminium','components'].sort());
   links.forEach(item=>{assert.match(item[2],/<svg[^>]+aria-hidden="true"/);assert.match(item[2],/<h3>/);});
   assert.doesNotMatch(catalog,/<img|homeCatalogSearch|homeCatalogSort|Подробнее|product-price/);
-  assert.doesNotMatch(html,/src="assets\/js\/(?:products-data|products-page|product-preview)\.js/);
+  const dealer = fs.readFileSync(path.join(__dirname, '../dileram/index.html'), 'utf8');
+  const grid = source => source.match(/<nav class="home-category-grid"[^>]*>[\s\S]*?<\/nav>/)[0].replace(/\n\s*/g, '\n');
+  assert.equal(grid(dealer), grid(html).replaceAll('href="catalog/', 'href="../catalog/'));
+  assert.doesNotMatch(html,/<script\b[^>]*\ssrc="assets\/js\/(?:products-data|products-page|product-preview)\.js/);
 });

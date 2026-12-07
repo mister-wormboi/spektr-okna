@@ -49,6 +49,7 @@
 .request-theme-note { margin: 16px 0 0; color: var(--muted); font: inherit; }
 .request-fallback { margin: 20px 0 0; color: var(--muted); font-size: var(--font-size-body); line-height: 1.6; }
 .request-fallback a { color: var(--green); text-underline-offset: 4px; white-space: nowrap; }
+.request-fallback .request-policy { white-space: normal; }
 
 @media (max-width: 900px) {
   .request-layout { grid-template-columns: minmax(0, 1fr); gap: 32px; }

@@ -1,8 +1,7 @@
 .article-detail h1, .article-detail h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -.035em; }
 .article-detail em { color: var(--green); font-style: normal; }
-.article-breadcrumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 36px; color: var(--muted); }
-.article-breadcrumbs a, .article-heading-meta a { color: inherit; text-decoration: none; }
-.article-breadcrumbs a:hover, .article-heading-meta a:hover { color: var(--green); }
+.article-heading-meta a { color: inherit; text-decoration: none; }
+.article-heading-meta a:hover { color: var(--green); }
 .article-heading { padding: 48px 0 36px; max-width: 100%; }
 .article-heading h1 { margin: 20px 0 28px; font-size: var(--font-size-display); line-height: 1.12; }
 .article-heading-meta { display: flex; flex-wrap: wrap; gap: 12px 32px; margin-top: 28px; color: var(--muted); }
@@ -22,7 +21,7 @@
 .article-detail a:focus-visible { outline: 2px solid var(--green); outline-offset: 5px; }
 @media (max-width: 900px) { .article-cover { margin-bottom: 36px; } }
 @media (max-width: 760px) { .article-detail .article-body { --font-size-body:18px; --font-size-title:24px; } }
-@media (max-width: 620px) { .article-breadcrumbs { margin-top: 24px; gap: 8px; } .article-heading { padding-block: 32px 28px; } .article-heading-meta { gap: 8px; flex-direction: column; } .article-takeaway { padding: 20px; } }
+@media (max-width: 620px) { .article-heading { padding-block: 32px 28px; } .article-heading-meta { gap: 8px; flex-direction: column; } .article-takeaway { padding: 20px; } }
 .article-example { width: fit-content; max-width: 100%; margin: 28px auto 0; }
 .article-example a { display: block; }
 .article-example img { display: block; width: auto; max-width: 100%; height: auto; max-height: min(560px, 65svh); margin-inline: auto; }

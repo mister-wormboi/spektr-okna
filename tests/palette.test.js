@@ -39,13 +39,13 @@ test('both palettes keep body text, secondary text and action labels readable', 
   }
 });
 
-test('local Manrope and Golos Text webfonts are compressed and preserve their TTF originals', () => {
+test('local Manrope and Inter webfonts are compressed and preserve their TTF originals', () => {
   const css = read('assets/css/fonts.css');
-  assert.match(css, /--sans: 'Golos Text'/);
+  assert.match(css, /--sans: 'Inter'/);
   assert.match(css, /--display: 'Manrope'/);
   assert.doesNotMatch(css, /url\([^)]*\.ttf/);
   const fonts = [...css.matchAll(/url\('\.\.\/([^'?]+\.woff2?)(?:\?[^']*)?'\)/g)].map(m => m[1]);
-  assert.equal(fonts.length, 2);
+  assert.equal(fonts.length, 3);
   let original = 0, compressed = 0;
   for (const file of fonts) {
     const bytes = fs.readFileSync(path.join(root, 'assets', file));

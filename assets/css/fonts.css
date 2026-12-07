@@ -1,14 +1,14 @@
-/* Supplied local variable fonts: Manrope for display, Golos Text for reading. */
+/* Supplied local fonts: Manrope for headings, Inter for body and controls. */
 :root {
-  --sans: 'Golos Text', Arial, sans-serif;
+  --sans: 'Inter', Arial, sans-serif;
   --display: 'Manrope', Arial, sans-serif;
   --serif: var(--display);
 }
 @font-face {
-  font-family: 'Golos Text';
-  src: url('../fonts/Golos_Text/GolosText-VariableFont_wght.woff?v=20261105-pair') format('woff');
+  font-family: 'Inter';
+  src: url('../fonts/Inter/Inter-Regular.woff') format('woff');
   font-style: normal;
-  font-weight: 400 900;
+  font-weight: 400;
   font-display: swap;
 }
 @font-face {
@@ -16,5 +16,12 @@
   src: url('../fonts/Manrope/Manrope-VariableFont_wght.woff?v=20261105-pair') format('woff');
   font-style: normal;
   font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('../fonts/Inter/Inter-SemiBold.woff') format('woff');
+  font-style: normal;
+  font-weight: 600;
   font-display: swap;
 }

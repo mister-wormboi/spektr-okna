@@ -95,8 +95,6 @@ html[data-theme] body main :is(h1, h2, h3, h4, h5, h6) {
 }
 /* Page headlines and their continuations share one weight and color. */
 html[data-theme] body main :is(h1, h2) {
-  color: var(--ink);
-  font-weight: 600;
   letter-spacing: -.04em;
   text-wrap: balance;
 }
@@ -107,7 +105,6 @@ html[data-theme] body main :is(h1, h2, h3, h4, h5, h6) :is(.heading-accent, em, 
   font-weight: inherit;
   letter-spacing: inherit;
 }
-html[data-theme] body.home-page main .hero-cinema h1 { font-weight: 600; }
 html[data-theme] body main .hero-cinema :is(h1, h2, h3, h4, h5, h6) { color: #ffffff; }
 html[data-theme] body main p :is(strong, b, em) { color: inherit; font-family: inherit; font-weight: inherit; font-style: normal; }
 

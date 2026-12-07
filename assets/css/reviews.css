@@ -128,7 +128,7 @@
 }
 
 .reviews.is-slider .review-card>p {
-  font: 400 var(--font-size-title)/1.45 var(--serif);
+  font-size: var(--font-size-title);
   letter-spacing: -.025em;
   margin: 24px 0 35px;
   max-width: 760px;

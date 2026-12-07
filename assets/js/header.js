@@ -5,11 +5,14 @@
   const menu = header.querySelector('#headerMenu');
   const toggle = header.querySelector('.header-menu-toggle');
   if (!menu || !toggle) return;
+  const products = menu.querySelector('.header-products');
+  const productsToggle = products?.querySelector('summary');
   const mobile = window.matchMedia('(max-width: 900px)');
   let open = false;
 
   function setOpen(value, restoreFocus = false) {
     open = mobile.matches && value;
+    if (!open && mobile.matches && products) products.open = false;
     if (!open && restoreFocus) toggle.focus();
     toggle.setAttribute('aria-expanded', String(open));
     toggle.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
@@ -22,18 +25,34 @@
   setOpen(false);
   toggle.addEventListener('click', () => setOpen(!open));
   menu.addEventListener('click', event => {
-    if (event.target.closest('a')) setOpen(false, open);
+    if (event.target.closest('a')) {
+      if (products) products.open = false;
+      setOpen(false, open);
+    }
   });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && open) { event.preventDefault(); setOpen(false, true); }
+    if (event.key !== 'Escape') return;
+    if (products?.open && products.contains(document.activeElement)) {
+      event.preventDefault();
+      products.open = false;
+      productsToggle.focus();
+    } else if (open) {
+      event.preventDefault();
+      setOpen(false, true);
+    }
   });
   document.addEventListener('pointerdown', event => {
+    if (products?.open && !products.contains(event.target)) products.open = false;
     if (open && !header.contains(event.target)) setOpen(false, menu.contains(document.activeElement));
   });
   document.addEventListener('focusin', event => {
+    if (products?.open && !products.contains(event.target)) products.open = false;
     if (open && !header.contains(event.target)) setOpen(false);
   });
-  const resize = () => setOpen(false, mobile.matches && menu.contains(document.activeElement));
+  const resize = () => {
+    if (products) products.open = false;
+    setOpen(false, mobile.matches && menu.contains(document.activeElement));
+  };
   if (mobile.addEventListener) mobile.addEventListener('change', resize);
   else mobile.addListener(resize);
 

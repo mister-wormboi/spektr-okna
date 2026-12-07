@@ -4,14 +4,15 @@ declare(strict_types=1);
 // Only api.php loads this file. Database identifiers always come from this list.
 function sections(): array {
     return [
+        'dileram' => ['title' => 'Дилерам', 'route' => '/dileram/'],
         'home' => ['title' => 'Главная', 'route' => '/'],
-        'about' => ['title' => 'О компании', 'route' => '/about/'],
+        'about' => ['title' => 'О заводе', 'route' => '/about/'],
         'articles' => ['title' => 'Статьи', 'route' => '/articles/'],
-        'catalog' => ['title' => 'Каталог', 'route' => '/catalog/'],
+        'catalog' => ['title' => 'Продукция', 'route' => '/catalog/'],
         'calculator' => ['title' => 'Калькулятор', 'route' => '/calculator/'],
         'contacts' => ['title' => 'Контакты', 'route' => '/contacts/'],
         'reviews' => ['title' => 'Отзывы', 'route' => '/reviews/'],
-        'solutions' => ['title' => 'Примеры работ', 'route' => '/solutions/'],
+        'solutions' => ['title' => 'Наши работы', 'route' => '/solutions/'],
         'information' => ['title' => 'Вопросы и ответы', 'route' => '/information/'],
         'ustanovka_okon' => ['title' => 'Установка окон', 'route' => '/ustanovka-okon/'],
         'window_inside' => ['title' => 'Устройство окна', 'route' => '/window-inside/'],

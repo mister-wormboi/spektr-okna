@@ -3,8 +3,26 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {spawnSync} = require('node:child_process');
 const {buildPublic} = require('./build-public');
+const {plain} = require('./build-database');
 const root = path.resolve(__dirname, '..');
 const escape = v => String(v || '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
+function publicHtmlFiles(directory) {
+  return fs.readdirSync(directory, {withFileTypes: true}).flatMap(entry => {
+    if (entry.name.startsWith('.') || ['assets','tools','content','templates'].includes(entry.name)) return [];
+    const file = path.join(directory, entry.name);
+    if (entry.isDirectory()) return publicHtmlFiles(file);
+    return entry.name.endsWith('.html') ? [file] : [];
+  });
+}
+
+function updateSavedButtons(html) {
+  return html
+    .replace(/class="(header-request-link|footer-request|local-button|filter-button(?: is-active)?|quick-estimate-secondary)"/g, 'class="$1 site-action"')
+    .replace(/(<a class="footer-request site-action"[^>]*>)Получить расчёт стоимости<\/a>/g, '$1Рассчитать стоимость</a>')
+    .replace('class="quick-estimate-next"', 'class="quick-estimate-next site-action site-action-solid"')
+    .replace(/<button type="button" (data-topic=|id="resetReviews")/g, '<button type="button" class="site-action" $1');
+}
+
 function publish(records, stateDirectory) {
   if (!Array.isArray(records) || !records.length) throw Error('Empty publication snapshot');
   const state = path.resolve(stateDirectory);
@@ -16,7 +34,7 @@ function publish(records, stateDirectory) {
   try {
     fs.cpSync(root, source, {recursive:true, filter:file => {
       const first = path.relative(root,file).split(path.sep)[0];
-      return !first || !first.startsWith('.') && !['dist','node_modules','tests','docs','database','admin'].includes(first);
+      return !first || !first.startsWith('.') && !['dist','node_modules','tests','docs','database','admin','AGENTS.md'].includes(first);
     }});
     const published = records.filter(row => row.is_published !== false && row.is_published !== 0);
     const get = route => published.find(row => row.path === route)?.content;
@@ -31,14 +49,30 @@ function publish(records, stateDirectory) {
       fs.appendFileSync(file,'\n'+Object.entries(get('/catalog/').catalog).map(([key,value]) => `window[${JSON.stringify('SPEKTR_'+key.toUpperCase())}]=${JSON.stringify(value).replaceAll('<','\\u003c')};`).join('\n'));
     }
     const seo=JSON.parse(fs.readFileSync(path.join(source,'content/seo.json')));
+    const home = fs.readFileSync(path.join(source, 'index.html'), 'utf8');
+    const headerNav = /<nav class="header-nav"[^>]*>[\s\S]*?<\/nav>/;
+    const currentNavigation = home.match(headerNav)?.[0];
+    const oldTagline = /<span class="header-tagline">[^<]+<\/span>\s*/;
+    const legalFooter = home.match(/<section class="wrap footer-bottom footer-legal"[\s\S]*?<\/section>/)?.[0];
+    const requestPolicy = home.match(/<p class="request-fallback"><a class="request-policy"[^>]*>[^<]+<\/a><\/p>/)?.[0];
+    const quickEstimateSection = /<section class="quick-estimate"[^>]*>[\s\S]*?<\/section>/;
+    const quickEstimate = home.match(quickEstimateSection)?.[0];
+    const extraContactsSection = /<section class="wrap contacts-extra"[^>]*>[\s\S]*?<\/section>/;
+    const extraContacts = fs.readFileSync(path.join(source, 'contacts/index.html'), 'utf8').match(extraContactsSection)?.[0];
     for (const row of published) {
       if (!/^\/(?:[a-z0-9]+(?:-[a-z0-9]+)*\/)*$/.test(row.path) || paths.has(row.path)) throw Error('Invalid or duplicate publication path');
       paths.add(row.path);
       const file=path.join(source,row.path.slice(1),'index.html');
       let html=fs.existsSync(file)?fs.readFileSync(file,'utf8'):fs.readFileSync(path.join(source,'index.html'),'utf8').replace('<head>','<head><base href="/">');
-      if (typeof row.content?.main_html==='string' && !row.content.article) html=html.replace(/<main\b[^>]*>[\s\S]*?<\/main>/,row.content.main_html);
+      if (typeof row.content?.main_html==='string' && !row.content.article) html=html.replace(/<main\b[^>]*>[\s\S]*?<\/main>/,()=>row.content.main_html);
       if (row.path==='/') {
-        for(const [tag,key] of [['header','header_html'],['footer','footer_html']]) if(row.content?.[key]) html=html.replace(new RegExp(`<${tag}\\b[^>]*class="site-${tag}[^\\"]*"[\\s\\S]*?<\\/${tag}>`),row.content[key]);
+        let header = row.content?.header_html;
+        if (header && currentNavigation && (header.includes('header-calculator-link') || oldTagline.test(header))) {
+          header = header.replace(oldTagline, '').replace(headerNav, () => currentNavigation);
+        }
+        for (const [tag, markup] of [['header', header], ['footer', row.content?.footer_html]]) {
+          if (markup) html = html.replace(new RegExp(`<${tag}\\b[^>]*class="site-${tag}[^"]*"[\\s\\S]*?<\\/${tag}>`), () => markup);
+        }
       }
       fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,html);
       seo.pages[row.path]={title:row.seo_title || row.title,description:row.seo_description || ''};
@@ -53,23 +87,75 @@ function publish(records, stateDirectory) {
       const file=path.join(source,row.path.slice(1),'index.html');
       if(!fs.existsSync(file))throw Error('A generated page is missing');
       let html=fs.readFileSync(file,'utf8');
-      if(row.content?.main_html && !['/articles/','/catalog/','/reviews/','/contacts/','/solutions/'].includes(row.path) && !row.content.article) html=html.replace(/<main\b[^>]*>[\s\S]*?<\/main>/,row.content.main_html);
-      if(row.title && row.path!=='/request/' && !row.content.article) html=html.replace(/(<h1\b[^>]*>)[\s\S]*?(<\/h1>)/,(_,a,b)=>a+escape(row.title)+b);
-      fs.writeFileSync(file,html);
-    }
-    // Remove unpublished/deleted pages from this release, not from the current release.
-    function prune(dir) {
-      for(const entry of fs.readdirSync(dir,{withFileTypes:true})) {
-        if(entry.name==='assets' || entry.name==='tools' || entry.name==='content' || entry.name==='templates' || entry.name.startsWith('.'))continue;
-        const file=path.join(dir,entry.name);
-        if(entry.isDirectory())prune(file);
-        else if(entry.name==='index.html') {
-          const route='/'+path.relative(source,dir).split(path.sep).filter(Boolean).join('/')+(dir===source?'':'/');
-          if(!paths.has(route))fs.unlinkSync(file);
+      let main = row.content?.main_html;
+      if (row.path === '/dileram/' && main?.includes('assets/information-open-window.mp4')) {
+        const dealerHero = /<section class="dealer-hero hero-cinema"[^>]*>[\s\S]*?<\/section>/;
+        const generatedHero = html.match(dealerHero)?.[0];
+        if (generatedHero) {
+          main = main.replace(/class="dealer-main wrap"/, 'class="dealer-main"')
+            .replace(/<nav class="breadcrumbs"[^>]*>[\s\S]*?<\/nav>\s*/, '')
+            .replace(dealerHero, () => generatedHero)
+            .replace('class="dealer-details"', 'class="wrap dealer-details"');
         }
       }
+      if (row.path === '/dileram/' && main) {
+        main = main.replace(/^[ \t]*<section class="wrap dealer-contact"[^>]*>[\s\S]*?<\/section>\r?\n?/m, '');
+        const dealerCall = /<a class="dealer-call" href="tel:\+79885636777">[\s\S]*?<\/a>/;
+        const generatedCall = html.match(/<a class="page-end-action" href="tel:\+79885636777">[\s\S]*?<\/a>/)?.[0];
+        if (generatedCall) main = main.replace(dealerCall, () => generatedCall);
+        const dealerSections = [
+          ['products', /<section class="wrap dealer-details"/],
+          ['offer', /<\/main>/],
+        ];
+        for (const [section, before] of dealerSections) {
+          const pattern = new RegExp(`<section class="wrap dealer-${section}"[^>]*>[\\s\\S]*?<\\/section>`);
+          const generatedSection = html.match(pattern)?.[0];
+          if (!generatedSection) continue;
+          const savedSection = main.match(pattern)?.[0];
+          if (section === 'products' && savedSection?.includes('class="dealer-product-grid"')) {
+            main = main.replace(pattern, () => generatedSection);
+          } else if (!savedSection) {
+            const insertion = before.test(main) ? before : /<\/main>/;
+            main = main.replace(insertion, match => generatedSection + '\n  ' + match);
+          }
+        }
+      }
+      if(main && !['/articles/','/catalog/','/reviews/','/contacts/','/solutions/'].includes(row.path) && !row.content.article) html=html.replace(/<main\b[^>]*>[\s\S]*?<\/main>/,()=>main);
+      if(row.title && row.path!=='/request/' && !row.content.article) html=html.replace(/(<h1\b[^>]*>)([\s\S]*?)(<\/h1>)/,(heading,start,title,end)=>{
+        if (plain(title) === row.title) return heading;
+        return start+escape(row.title)+end;
+      });
+      if (row.path === '/contacts/' && extraContacts && !extraContactsSection.test(html)) {
+        html = html.replace('</main>', () => extraContacts + '\n    </main>');
+      }
+      if (row.path === '/contacts/') {
+        html = html.replace(extraContactsSection, section => section.replace('<h2>Производственные площадки ЗМК «Спектр»</h2>', '<h2>Производство «Спектр»</h2>'));
+      }
+      if (row.path === '/contacts/' || row.path === '/dileram/') {
+        html = html.replace(/^[ \t]*<button class="hero-video-toggle"[^>]*>[\s\S]*?<\/button>[ \t]*\r?\n?/m, '');
+      }
+      if (row.path === '/') {
+        html = html.replace(quickEstimateSection, section => section.replace('class="quick-estimate-intro"', 'class="home-section-heading"'));
+        if (quickEstimate && !quickEstimateSection.test(html)) {
+          html = html.replace(/<section class="calculator-section"[^>]*id="calculator"[^>]*>/, match => quickEstimate + '\n\n    ' + match);
+        }
+        if (legalFooter && !html.includes('footer-legal')) {
+          html = html.replace(/(<footer class="site-footer"[\s\S]*?)(<\/footer>)/, (_, footer, end) => footer + legalFooter + end);
+        }
+        if (requestPolicy && !html.includes('class="request-policy"')) {
+          html = html.replace(/<p class="request-fallback">/, match => requestPolicy + '\n' + match);
+        }
+      }
+      fs.writeFileSync(file,updateSavedButtons(html));
     }
-    prune(source);
+    // Remove unpublished/deleted pages from this release, not from the current release.
+    const pages = [];
+    for (const file of publicHtmlFiles(source)) {
+      const relative = path.relative(source, file).split(path.sep).join('/');
+      const route = '/' + relative.replace(/index\.html$/, '');
+      if (path.basename(file) === 'index.html' && route !== '/conf/' && !paths.has(route)) fs.unlinkSync(file);
+      else pages.push(file);
+    }
     const seoResult=spawnSync(process.execPath,[path.join(source,'tools/build-seo.js')],{cwd:source,encoding:'utf8',timeout:60000});
     if(seoResult.status!==0)throw Error('Publication SEO validation failed');
     // Render the complete work-photo collection from the edited structured data.
@@ -81,17 +167,22 @@ function publish(records, stateDirectory) {
     }
     const oldBranches=JSON.parse(fs.readFileSync(path.join(root,'content/branches.json')));
     const newBranches=get('/contacts/')?.branches;
+    const replacements=[];
     if(newBranches) {
-      const replacements=[];
       for(const old of oldBranches){const next=newBranches.find(b=>b.id===old.id);if(!next)continue;
         for(const key of ['street','mapImage'])if(old[key]!==next[key])replacements.push([escape(old[key]),escape(next[key])]);
         old.phones.forEach((phone,i)=>{const nextPhone=next.phones[i];if(!nextPhone)return;for(const key of ['number','display'])if(phone[key] && phone[key]!==nextPhone[key])replacements.push([escape(phone[key]),escape(nextPhone[key])]);});
       }
-      const visit=dir=>{for(const entry of fs.readdirSync(dir,{withFileTypes:true})){if(['assets','tools','content','templates'].includes(entry.name))continue;const file=path.join(dir,entry.name);if(entry.isDirectory())visit(file);else if(entry.name.endsWith('.html')){let html=fs.readFileSync(file,'utf8');for(const [a,b] of replacements)html=html.replaceAll(a,b);fs.writeFileSync(file,html);}}};visit(source);
     }
     // Bust editable data caches when the newly built release becomes active.
     const stamp=path.basename(release);
-    const versionData=dir=>{for(const entry of fs.readdirSync(dir,{withFileTypes:true})){if(['assets','tools','content','templates'].includes(entry.name))continue;const file=path.join(dir,entry.name);if(entry.isDirectory())versionData(file);else if(entry.name.endsWith('.html')){const html=fs.readFileSync(file,'utf8').replace(/products-data\.js(?:\?[^"'\s>]*)?/g,'products-data.js?v='+stamp);fs.writeFileSync(file,html);}}};versionData(source);
+    for (const file of pages) {
+      const original = fs.readFileSync(file, 'utf8');
+      let html = original;
+      for (const [before, after] of replacements) html = html.replaceAll(before, () => after);
+      html = html.replace(/products-data\.js(?:\?[^"'\s>]*)?/g, 'products-data.js?v=' + stamp);
+      if (html !== original) fs.writeFileSync(file, html);
+    }
     buildPublic(web,false,source);
     fs.rmSync(source,{recursive:true,force:true});
     const pointer=path.join(state,'current.json');

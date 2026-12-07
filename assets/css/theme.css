@@ -54,7 +54,7 @@ body { color: var(--ink); background: var(--surface); }
 .calculator .calc-error { color: var(--error); }
 .calculator [aria-invalid="true"] { border-color: var(--error); }
 .review-avatar, .contacts-page .work-status.is-open { background: var(--accent-soft); }
-.tab.is-active, .contacts-page .filter-button.is-active, .reviews-button {
+.tab.is-active, .reviews-button {
   background: var(--accent-soft);
   color: var(--green);
   border-color: var(--brand);

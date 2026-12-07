@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package the supplied variable TTF fonts as lossless WOFF, without dependencies."""
+"""Package the supplied TTF fonts as lossless WOFF, without dependencies."""
 from pathlib import Path
 import struct
 import zlib
@@ -7,7 +7,8 @@ import zlib
 ROOT = Path(__file__).resolve().parent.parent
 FONTS = [
     'assets/fonts/Manrope/Manrope-VariableFont_wght.ttf',
-    'assets/fonts/Golos_Text/GolosText-VariableFont_wght.ttf',
+    'assets/fonts/Inter/Inter-Regular.ttf',
+    'assets/fonts/Inter/Inter-SemiBold.ttf',
 ]
 
 

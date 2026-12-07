@@ -4,17 +4,17 @@ const path = require('node:path');
 const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
 const sections = {
-  home: 'Главная', about: 'О компании', articles: 'Статьи',
-  calculator: 'Калькулятор', catalog: 'Каталог', contacts: 'Контакты',
+  home: 'Главная', dileram: 'Дилерам', about: 'О заводе', articles: 'Статьи',
+  calculator: 'Калькулятор', catalog: 'Продукция', contacts: 'Контакты',
   information: 'Полезная информация', request: 'Переход к заявке',
-  reviews: 'Отзывы', solutions: 'Примеры работ',
+  reviews: 'Отзывы', solutions: 'Наши работы',
   ustanovka_okon: 'Установка окон', window_inside: 'Устройство окна'
 };
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const json = file => JSON.parse(read(file));
 function pages(directory = root) {
   return fs.readdirSync(directory, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name, 'en')).flatMap(entry => {
-    if (entry.name.startsWith('.') || ['node_modules', 'database'].includes(entry.name)) return [];
+    if (entry.name.startsWith('.') || ['node_modules', 'database', 'conf'].includes(entry.name)) return [];
     const full = path.join(directory, entry.name);
     return entry.isDirectory() ? pages(full) : entry.name === 'index.html' ? [full] : [];
   });
@@ -128,4 +128,4 @@ if (require.main === module) {
   fs.writeFileSync(path.join(root, 'database/init.sql'), buildSql(records));
   console.log(`database/init.sql: ${Object.keys(sections).length} таблиц страниц + admins, ${records.length} страниц.`);
 }
-module.exports = { loadRecords, buildSql };
+module.exports = { loadRecords, buildSql, plain };

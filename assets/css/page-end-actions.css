@@ -1,4 +1,4 @@
-/* Shared actions used only in the closing content blocks, before the footer. */
+/* Shared contact actions with a label, phone number and optional icon. */
 :is(.contact-banner-inner, .catalog-consult, .solutions-help, .reviews-cta > .wrap) > div { min-width: 0; }
 body main a.page-end-action:any-link {
   display: grid;
@@ -58,16 +58,17 @@ body main .page-end-action .page-end-action-label { font: 500 var(--font-size-bo
 }
 @media (max-width: 620px) {
   body main a.page-end-action:any-link { grid-template-columns: minmax(0, 1fr) 28px; min-height: 80px; gap: 12px; padding: 16px; }
-  body main .page-end-action .page-end-action-icon { display: none; }
+  body main a.page-end-action[href^="tel:"]:any-link { grid-template-columns: 20px minmax(0, 1fr) 24px; }
+  body main .page-end-action .page-end-action-icon { width: 20px; height: 20px; }
   body main .page-end-action .page-end-action-copy strong { font-size: clamp(16px, 4.5vw, 20px); }
   body main .page-end-action .page-end-action-arrow { width: 28px; height: 28px; font-size: 18px; }
+  body main a.page-end-action[href^="tel:"] .page-end-action-arrow { width: 24px; }
 }
 @media (prefers-reduced-motion: reduce) {
   body main a.page-end-action, body main .page-end-action .page-end-action-arrow { transition: none; }
 }
-/* All prominent call actions share one solid themed accent and a stable hover. */
-html[data-theme] body main a:is(.page-end-action,.catalog-help-phone,.product-dialog-call,.calculator-manager)[href^="tel:"]:any-link,
-html[data-theme] body main a:is(.page-end-action,.catalog-help-phone,.product-dialog-call,.calculator-manager)[href^="tel:"]:any-link:is(:hover,:focus-visible,:active) {
+/* All prominent call actions share one solid themed accent. */
+html[data-theme] body main a:is(.page-end-action,.catalog-help-phone,.product-dialog-call,.calculator-manager)[href^="tel:"]:any-link {
   color:var(--on-accent);
   border:1px solid var(--green);
   background:var(--green);
@@ -75,7 +76,11 @@ html[data-theme] body main a:is(.page-end-action,.catalog-help-phone,.product-di
   transform:none;
   filter:none;
   text-decoration:none;
-  transition:none;
+  transition:background .2s ease, border-color .2s ease;
+}
+html[data-theme] body main a:is(.page-end-action,.catalog-help-phone,.product-dialog-call,.calculator-manager)[href^="tel:"]:any-link:hover {
+  border-color:var(--green-dark);
+  background:var(--green-dark);
 }
 html[data-theme] body main a:is(.page-end-action,.catalog-help-phone,.product-dialog-call,.calculator-manager)[href^="tel:"] :is(span,small,strong,svg) {
   color:inherit;
@@ -90,3 +95,6 @@ html[data-theme] body main a.page-end-action[href^="tel:"]:hover .page-end-actio
   border:0;
 }
 html[data-theme] body main a:is(.page-end-action,.catalog-help-phone,.product-dialog-call,.calculator-manager)[href^="tel:"]:focus-visible { outline:2px solid var(--green); outline-offset:5px; }
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme] body main a:is(.page-end-action,.catalog-help-phone,.product-dialog-call,.calculator-manager)[href^="tel:"]:any-link { transition: none; }
+}

@@ -11,7 +11,8 @@ test('the film is deferred, plays automatically and preserves all 20 answers', (
   assert.match(html, /<video muted loop playsinline preload="none"[^>]*poster="\.\.\/assets\/information-open-window-poster\.webp"[^>]*data-src="\.\.\/assets\/information-open-window\.mp4"/);
   assert.doesNotMatch(html, /class="hero-video-toggle"/);
   assert.match(html, /assets\/js\/hero-video\.js[^\"]*" defer/);
-  assert.equal((html.match(/<details\b/g) || []).length, 20);
+  const faq = html.match(/<section class="information-faq"[\s\S]*?<\/section>/)[0];
+  assert.equal((faq.match(/<details\b/g) || []).length, 20);
   for (const link of html.matchAll(/href="#([^\"]+)" data-faq-link/g)) {
     assert.ok(html.includes(`id="${link[1]}"`));
   }

@@ -27,7 +27,6 @@ body:not(.home-page):not(.information-page).inside-page { padding-top:0; backgro
 .inside button:focus-visible,.inside a:focus-visible,.inside canvas:focus-visible { outline:2px solid var(--inside-glow); outline-offset:4px; }
 .inside-hero { position:relative; min-height:100svh; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center; padding:130px max(6vw,32px) 70px; isolation:isolate; overflow:hidden; }
 .inside-hero .breadcrumbs { position:absolute; top:105px; left:max(6vw,32px); }
-.inside-hero .breadcrumbs a,.inside-hero .breadcrumbs span { color:#adbbb2; }
 .inside-heading { position:relative; z-index:2; max-width:1100px; }
 .inside-eyebrow,.inside-chapter { display:block; color:var(--inside-glow); font-size:12px; letter-spacing:.18em; text-transform:uppercase; }
 .inside-heading h1 { margin:24px 0 30px; color:#f1f7f2; font:400 clamp(62px,9.3vw,148px)/.86 var(--serif); letter-spacing:-.065em; }
@@ -41,7 +40,6 @@ body:not(.home-page):not(.information-page).inside-page { padding-top:0; backgro
 .inside-hero-index { position:absolute; right:max(6vw,32px); bottom:56px; color:#718078; letter-spacing:.2em; font-size:12px; }
 .inside-journey { position:relative; overflow-anchor:none; }
 .inside-breadcrumbs { position:sticky; top:160px; z-index:25; height:0; margin-left:max(6vw,32px); }
-.inside-breadcrumbs a,.inside-breadcrumbs span { color:var(--studio-subtle); }
 /* Double the scroll distance per model so its motion and final pose have room. */
 #inside-panels { height:500svh; }
 .inside-sticky { position:sticky; top:0; height:100svh; height:100dvh; overflow:hidden; contain:layout paint; background:var(--studio-edge); }

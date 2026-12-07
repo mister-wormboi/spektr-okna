@@ -19,7 +19,7 @@ function setup({ mobile = true, observer = true } = {}) {
   const classes = new Set(), attributes = {}, events = {}, menuEvents = {}, documentEvents = {};
   let mediaChange, intersection, focused = false;
   const menuItem = {};
-  const menu = { inert: false, addEventListener: (type, fn) => { menuEvents[type] = fn; }, contains: el => el === menuItem };
+  const menu = { inert: false, querySelector: () => null, addEventListener: (type, fn) => { menuEvents[type] = fn; }, contains: el => el === menuItem };
   const toggle = { hidden: true, focus: () => { focused = true; }, setAttribute: (key, value) => { attributes[key] = value; }, addEventListener: (type, fn) => { events[type] = fn; } };
   const header = {
     querySelector: selector => selector === '#headerMenu' ? menu : toggle,
@@ -95,9 +95,12 @@ test('shared headers have the requested row order, a labelled disclosure and def
     const html = fs.readFileSync(file, 'utf8');
     if (!html.includes('<header class="site-header">')) continue;
     const actions = html.match(/<div class="header-actions">([\s\S]*?)<\/div>/)[1];
-    assert.match(actions, /Оставить заявку[\s\S]*?tel:\+79895175699[\s\S]*?>Калькулятор<\/a>[\s\S]*?>Филиалы<\/a>/);
-    const links = html.match(/<div class="header-links">([\s\S]*?)<\/div>/)[1];
-    assert.deepEqual([...links.matchAll(/<a[^>]*>([^<]+)<\/a>/g)].map(m => m[1]), ['Каталог', 'Примеры работ', 'О нас', 'Окна изнутри', 'Отзывы', 'Полезная информация', 'Статьи']);
+    assert.match(actions, /Рассчитать стоимость[\s\S]*?tel:\+79895175699[\s\S]*?Связаться с нами/);
+    assert.doesNotMatch(actions, /Калькулятор|Контакты/);
+    assert.doesNotMatch(html, /class="header-tagline"/);
+    const links = html.match(/<div class="header-links">([\s\S]*?)<\/nav>/)[1];
+    assert.match(links, /<details[^>]*>\s*<summary>Продукция<\/summary>[\s\S]*?Вся продукция[\s\S]*?Комплектующие[\s\S]*?<\/details>/);
+    assert.deepEqual([...links.split('</details>')[1].matchAll(/<a[^>]*>([^<]+)<\/a>/g)].map(m => m[1]), ['Наши работы', 'О заводе', 'Дилерам', 'Калькулятор', 'Контакты']);
     const footer = html.match(/<footer class="site-footer">([\s\S]*?)<\/footer>/)?.[1];
     if (footer) {
       assert.match(footer, /class="footer-links"[\s\S]*?>Окна изнутри<\/a>/);
@@ -105,7 +108,7 @@ test('shared headers have the requested row order, a labelled disclosure and def
     }
     assert.match(html, /class="header-menu-toggle"[^>]*aria-expanded="false"[^>]*aria-controls="headerMenu"/);
     assert.equal((html.match(/id="headerMenu"/g) || []).length, 1);
-    assert.equal((html.match(/assets\/js\/header\.js" defer/g) || []).length, 1);
+    assert.equal((html.match(/assets\/js\/header\.js(?:\?[^"]*)?" defer/g) || []).length, 1);
     assert.match(html, /class="header-mobile-call" href="tel:\+79895175699"/);
     assert.match(html, /class="header-mobile-call"[^>]*><span>8 \(989\) 517-56-99<\/span><\/a>/);
     assert.doesNotMatch(html.match(/<nav class="header-nav"[\s\S]*?<\/nav>/)[0], /data-theme-toggle/);

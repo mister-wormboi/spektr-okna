@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
-const pageDirs = ['about','articles','calculator','catalog','contacts','information','request','reviews','solutions','ustanovka-okon','window-inside'];
+const pageDirs = ['about','articles','calculator','catalog','conf','contacts','dileram','information','request','reviews','solutions','ustanovka-okon','window-inside'];
 function buildPublic(output = path.join(root, '.data/public'), withAdmin = false, source = root) {
   output = path.resolve(output);
   if (output === source || source.startsWith(output + path.sep)) throw Error('Unsafe output directory');

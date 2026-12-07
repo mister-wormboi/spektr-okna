@@ -7,8 +7,8 @@ const main = read('index.html').match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
 
 test('home leads from products and evidence to calculation, request and practical questions',()=>{
   const order=[...main.matchAll(/<section\b[^>]*class="([^"]+)"[^>]*>/g)].map(match=>match[1]);
-  assert.deepEqual(order,['hero-cinema','catalog home-catalog','project-examples','reviews','before-after-section','window-story home-inside inside-journey','calculator-section','request-section','guides','home-contact']);
-  assert.equal((main.match(/<section\b/g)||[]).length,10);
+  assert.deepEqual(order,['hero-cinema','catalog home-catalog','project-examples','reviews','before-after-section','window-story home-inside inside-journey','quick-estimate','calculator-section','request-section','guides','home-contact']);
+  assert.equal((main.match(/<section\b/g)||[]).length,11);
   assert.equal((main.match(/data-themed-request/g)||[]).length,1);
 });
 
@@ -50,7 +50,7 @@ test('hero contains three company facts and no former lower toolbar or separate 
   assert.equal((facts.match(/<strong>/g) || []).length, 3);
   assert.match(facts, /С 2004 года/);
   assert.match(facts, /6 офисов продаж<\/strong><span>Ростовская область и Краснодарский край/);
-  assert.match(facts, /По вашим размерам<\/strong><span>для квартиры, дома или балкона/);
+  assert.match(facts, /По размерам проёма<\/strong><span>для квартиры, дома или бизнеса/);
   assert.doesNotMatch(facts, /<a\b/);
   assert.doesNotMatch(main, /benefits-strip|hero-cinema-bottom|hero-cinema-controls/);
   assert.doesNotMatch(hero, /hero-video-toggle|href="#calculator"/);
@@ -99,12 +99,12 @@ test('home keeps concrete headings and removes the selected explanations', () =>
   }
   assert.doesNotMatch(main, /class="eyebrow"|>FAQ</);
   assert.equal((main.match(/<h1\b/g) || []).length, 1);
-  assert.match(main, /<h1 id="heroTitle">Производим и устанавливаем металлопластиковые конструкции<br><em class="heading-accent">по вашим размерам<\/em><\/h1>\s*<a class="hero-cinema-call"/);
+  assert.match(main, /<h1 id="heroTitle">Окна и остекление<br><em class="heading-accent">напрямую от завода<\/em><\/h1>\s*<a class="hero-cinema-call"/);
   assert.doesNotMatch(main, /home-hero-lead|hero-cinema-kicker/);
 });
 
 test('home titles keep their original line structure and share accent styling', () => {
-  assert.equal((main.match(/<h2[^>]*>[^<]*(?:<br>)?<em class="heading-accent">/g) || []).length, 9);
+  assert.equal((main.match(/<h2[^>]*>[^<]*(?:<br>)?<em class="heading-accent">/g) || []).length, 10);
   for (const id of ['catalogTitle','projectExamplesTitle','reviewsTitle','windowStoryTitle','guidesTitle']) {
     assert.doesNotMatch(main.match(new RegExp(`<h2 id="${id}">([\\s\\S]*?)<\\/h2>`))[1], /<br>/);
   }

@@ -99,6 +99,7 @@ html[data-theme="light"] .about-page .principles li > span { color:var(--ink); }
 @media (min-width:761px) and (hover:hover) and (pointer:fine) {
   .about-cinema { display:block; background:var(--paper) url('../about-window-poster.webp') center / cover; }
   .about-page main { background:transparent; }
+  .about-hero > .breadcrumbs { --breadcrumb-muted:var(--about-film-muted); --breadcrumb-ink:var(--about-film-ink); }
   html[data-theme="light"] .about-page :is(.about-intro,.about-tasks,.about-approach > .about-section-heading,.about-solutions .about-section-heading,.about-range-note) { color:var(--about-film-ink); }
   html[data-theme="light"] .about-page :is(.about-intro,.about-tasks,.about-approach > .about-section-heading,.about-solutions .about-section-heading) :is(h1,h2),
   html[data-theme="light"] .about-page .about-task-list h3 { color:var(--about-film-ink); }

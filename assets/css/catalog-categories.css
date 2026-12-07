@@ -1,0 +1,71 @@
+/* Category tiles shared by the homepage and the dealer page. */
+.home-category-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.home-category-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20px;
+  grid-template-rows: 140px 1fr;
+  column-gap: 8px;
+  min-width: 0;
+  min-height: 280px;
+  padding: 32px;
+  border: 1px solid var(--line);
+  background: var(--panel-raised);
+  color: var(--ink);
+  text-decoration: none;
+}
+.home-category-card svg {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  place-self: center;
+  width: 112px;
+  height: 112px;
+  color: var(--green);
+}
+body main .home-category-card h3 {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: end;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  font: 600 var(--font-size-title)/1.25 var(--display);
+}
+.home-category-card > span {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: end;
+  justify-self: end;
+  color: var(--green);
+  font: 400 20px/1 var(--sans);
+}
+.home-category-card:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .home-category-card { transition: transform .25s ease, border-color .25s ease; }
+  .home-category-card:hover { transform: translateY(-3px); border-color: var(--green); }
+}
+@media (max-width: 1000px) {
+  .home-category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .home-category-card { min-height: 190px; padding: 24px 20px; }
+}
+@media (max-width: 520px) {
+  .home-category-grid { gap: 12px; }
+  .home-category-card {
+    grid-template-columns: minmax(0, 1fr) 18px;
+    grid-template-rows: 90px 1fr;
+    column-gap: 6px;
+    padding: 20px 16px;
+  }
+  .home-category-card svg { width: 88px; height: 88px; }
+  body main .home-category-card h3 { font-size: 20px; }
+  .home-category-card > span { font-size: 18px; }
+}

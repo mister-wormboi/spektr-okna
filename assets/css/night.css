@@ -48,8 +48,6 @@ body { background: var(--surface); }
 .contacts-page .hero { background: #14231a; }
 .contacts-page .hero::before { opacity: .2; }
 .contacts-page .offices { background: var(--surface); }
-.contacts-page .filter-button { background: var(--surface); color: var(--green); border-color: var(--line); }
-.contacts-page .filter-button.is-active { background: var(--green); color: #fff; }
 .contacts-page .office-body dt, .contacts-page .office-body dd { color: var(--muted); }
 .contacts-page .hero-copy > p { color: #d0dacd; }
 .contacts-page .work-status.is-open { background: #e6ecdf; color: var(--green-dark); }

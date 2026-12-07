@@ -14,7 +14,8 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-sr
   <meta name="robots" content="noindex, nofollow">
   <title>Управление сайтом — Спектр</title>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="../assets/css/fonts.css?v=20261204-inter">
+  <link rel="stylesheet" href="admin.css?v=20261204-inter">
   <script src="admin.js" defer></script>
 </head>
 <body>

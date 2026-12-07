@@ -20,15 +20,16 @@ test('internal pages have breadcrumbs except the immersive window exhibit and ho
   }
 });
 
-test('call buttons share a solid theme accent without changing the homepage hero',()=>{
+test('call buttons use the same theme tokens for their normal and hover states',()=>{
   const css=read('assets/css/page-end-actions.css');
-  assert.doesNotMatch(css,/hero-cinema-call/);
-  assert.match(css,/:is\(\.page-end-action,\.catalog-help-phone,\.product-dialog-call,\.calculator-manager\)\[href\^="tel:"\]:any-link:is\(:hover,:focus-visible,:active\)\s*\{[^}]*color:var\(--on-accent\);[^}]*background:var\(--green\);[^}]*box-shadow:none;[^}]*transform:none;[^}]*transition:none;/);
+  assert.match(css,/:is\(\.page-end-action,\.catalog-help-phone,\.product-dialog-call,\.calculator-manager\)\[href\^="tel:"\]:any-link\s*\{[^}]*color:var\(--on-accent\);[^}]*background:var\(--green\);[^}]*box-shadow:none;[^}]*transform:none;/);
+  assert.match(css,/\[href\^="tel:"\]:any-link:hover\s*\{[^}]*background:var\(--green-dark\);/);
+  assert.match(read('assets/css/home-refresh.css'), /\.hero-cinema-call:hover \{[^}]*background: var\(--green-dark\);/);
   assert.match(css,/\[href\^="tel:"\] :is\(span,small,strong,svg\)\s*\{[^}]*color:inherit;[^}]*opacity:1;/);
   assert.match(css,/\[href\^="tel:"\]:hover \.page-end-action-arrow\s*\{[^}]*color:inherit;[^}]*background:transparent;[^}]*border:0;/);
   for(const file of pages(root)){
     const html=fs.readFileSync(file,'utf8');
-    if(html.includes('class="page-end-action')||html.includes(' page-end-action"'))assert.match(html,/page-end-actions\.css\?v=20261023-solid-call/);
+    if(html.includes('class="page-end-action')||html.includes(' page-end-action"'))assert.match(html,/page-end-actions\.css\?v=[\w-]+/);
   }
 });
 

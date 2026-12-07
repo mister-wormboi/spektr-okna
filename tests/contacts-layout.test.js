@@ -9,16 +9,16 @@ const css=read('assets/css/contacts.css');
 
 test('contacts combines office information, facts and call action in the film hero',()=>{
   const hero=html.match(/<section class="hero contacts-hero hero-cinema"[\s\S]*?<\/section>/)[0];
-  for(const text of ['Наши офисы','Поможем выбрать <em class="heading-accent">удобный офис</em>','Позвоните по единому номеру','офисов продаж','региона присутствия','единый стандарт качества','class="page-end-action"'])assert.ok(hero.includes(text),text);
+  for(const text of ['Контакты','Поможем выбрать <em class="heading-accent">удобный офис</em>','Позвоните по единому номеру','офисов продаж','региона присутствия','года производим окна','class="page-end-action"'])assert.ok(hero.includes(text),text);
   assert.equal((html.match(/Поможем выбрать <em class="heading-accent">удобный офис<\/em>/g)||[]).length,1);
   assert.doesNotMatch(html,/<section class="contact-banner"/);
   assert.equal((html.match(/class="office-card"/g)||[]).length,6);
 });
 
-test('contacts reuses visibility, economy mode and accessible playback controls',()=>{
+test('contacts uses deferred video playback with a legibility overlay and no playback controls',()=>{
   assert.match(html,/hero-video\.js/);
   assert.match(html,/<video muted loop playsinline preload="none" data-src="\.\.\/assets\/contacts-window-rain\.mp4"/);
-  assert.match(html,/class="hero-video-toggle"[^>]*hidden[^>]*aria-label="Приостановить видео"/);
+  assert.doesNotMatch(html,/class="hero-video-toggle"/);
   for(const file of ['contacts-window-rain.mp4','contacts-window-rain-poster.webp'])assert.ok(fs.existsSync(path.join(root,'assets',file)));
   assert.match(css,/contacts-hero-media::after[^}]*linear-gradient/);
   assert.match(css,/@media\(max-width:900px\)[\s\S]*?grid-template-columns:minmax\(0,1fr\)/);

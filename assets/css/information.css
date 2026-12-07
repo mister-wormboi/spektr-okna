@@ -1,5 +1,4 @@
 .information-page { background: var(--surface); color: var(--ink); }
-.information-page h1, .information-page h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -.045em; line-height: 1.06; }
 .information-page em { color: var(--green); font-style: normal; }
 .information-skip { position: absolute; z-index: 10; top: -100px; left: 20px; padding: 12px; background: var(--green); color: var(--on-accent); }
 .information-skip:focus { top: 10px; }
@@ -30,7 +29,7 @@
 .information-cinema-media::after { content: ''; background: linear-gradient(90deg, #090d0cb3, #090d0c20 48%, #090d0c80), linear-gradient(0deg, #090d0c99, transparent 70%); }
 .information-cinema-top { grid-column:1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 .information-cinema-copy { align-self: center; max-width: 580px; padding-block: 20px; }
-.information-page .information-cinema h1 { margin: 18px 0 24px; font: 700 clamp(40px, 4.3vw, 64px)/1.08 var(--serif); }
+.information-page .information-cinema h1 { margin: 18px 0 24px; }
 .information-page .information-cinema h1 em { color: inherit; }
 .information-cinema-copy p { max-width: 420px; margin: 0; color: var(--muted); line-height: 1.7; }
 .information-cinema-explore { display: inline-flex; gap: 28px; align-items: center; min-height: 44px; margin-top: 24px; padding-block: 8px; border-bottom: 1px solid #ffffff60; }

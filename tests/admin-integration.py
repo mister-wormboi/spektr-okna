@@ -111,7 +111,7 @@ def run():
             status, authenticated = api('login', {'login':'integration', 'password':admin_password})
             assert status == 200 and authenticated['admin']['login'] == 'integration'
             csrf_token = authenticated['csrf']
-            assert len(api('sections')[1]['sections']) == 12
+            assert len(api('sections')[1]['sections']) == 13
             assert api('pages', suffix='&section=admins')[0] == 404
             page = {'path':'/about/integration-test/', 'title':"Проверка O'Brien", 'seo_title':'SEO title', 'seo_description':'Тестовое описание', 'canonical_url':'https://spektr-okna.ru/about/integration-test/', 'content':{'main_html':'<main><h1>Тест</h1></main>', 'nested':{}}, 'is_published':False}
             status, saved = api('save', {'section':'about', 'id':0, 'page':page})

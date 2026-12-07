@@ -7,15 +7,22 @@
 .local-section h2 { margin: 0 0 24px; font: 400 var(--font-size-display)/1.2 var(--serif); }
 .local-section h3 { margin: 0 0 16px; font: 400 var(--font-size-title)/1.25 var(--serif); }
 .local-section p { line-height: 1.7; color: var(--muted); }
-.local-section a, .local-related a { color: var(--green); text-underline-offset: 5px; }
+.policy-main .local-section {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  gap: var(--space-content);
+}
+.policy-main .local-section h2 { margin: 0; font-size: var(--font-size-title); }
+.policy-copy { min-width: 0; max-width: 70ch; overflow-wrap: anywhere; }
+.policy-copy p { margin: 0; }
+.policy-copy p + p { margin-top: 16px; }
+.local-section a:not(.site-action), .local-related a { color: var(--green); text-underline-offset: 5px; }
 .local-grid, .local-offices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 .local-grid > *, .local-office { min-width: 0; border: 1px solid var(--line); background: var(--panel); }
 .local-grid > * { padding: 28px; }
 .local-office img { display: block; width: 100%; height: auto; aspect-ratio: 16/10; object-fit: cover; }
 .local-office > div { padding: 28px; }
 .local-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; margin-top: 24px; }
-.local-page .local-button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; width: fit-content; max-width: 100%; padding: 10px 18px; color: var(--green); border: 1px solid var(--brand); background: transparent; font: 500 var(--font-size-body)/1.4 var(--sans); text-decoration: none; }
-.local-page .local-button:hover { background: var(--accent-soft); }
 .local-related, .local-cities { display: flex; flex-wrap: wrap; gap: 16px 28px; }
 .local-related { padding-top: 36px; border-top: 1px solid var(--line); }
 .local-cities a, .local-related a { min-height: 44px; padding-block: 8px; }
@@ -30,4 +37,5 @@
   .local-grid, .local-offices { grid-template-columns: minmax(0, 1fr); }
   .local-grid > *, .local-office > div { padding: 20px; }
   .local-section { padding-block: 28px; scroll-margin-top: 100px; }
+  .policy-main .local-section { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 }

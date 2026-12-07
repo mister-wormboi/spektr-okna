@@ -80,7 +80,7 @@ articles.forEach(article => {
   fs.writeFileSync(path.join(dir, 'index.html'), render({
     title: escape(article.title + ' — Спектр'), description: escape(article.description), prefix: '../../', articles_href: '../',
     nav_current: 'location', body_class: 'article-detail-page', og_type: 'article',
-    detail_css: '<link rel="stylesheet" href="../../assets/css/article-detail.css?v=20261023-reading">', structured_data: jsonLd(schema), main,
+    detail_css: '<link rel="stylesheet" href="../../assets/css/article-detail.css?v=20261207-trails">', structured_data: jsonLd(schema), main,
   }));
   if (article.legacy_slug) {
     const legacyDir = path.join(root, 'articles', article.legacy_slug);

@@ -3,17 +3,6 @@
 .home-page .home-contact-phone { font-family: var(--sans); font-weight: 600; font-variant-numeric: lining-nums tabular-nums; }
 
 .home-page .home-catalog .section-heading { margin-bottom: 24px; }
-.home-category-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:20px; }
-.home-category-card { position:relative; display:grid; grid-template-rows:140px 1fr; grid-template-columns:minmax(0,1fr) 20px; column-gap:8px; align-content:stretch; min-width:0; min-height:252px; padding:28px; color:var(--ink); text-decoration:none; border:1px solid var(--line); background:var(--panel); }
-.home-category-card svg { grid-column:1 / -1; grid-row:1; width:120px; height:120px; align-self:center; justify-self:center; color:var(--green); }
-.home-page .home-category-card h3 { grid-column:1; grid-row:2; align-self:end; min-width:0; overflow-wrap:anywhere; hyphens:auto; margin:0; padding:0; font:600 var(--font-size-title)/1.25 var(--display); }
-.home-category-note { display:none; }
-.home-page .home-category-caption { display:block; margin-top:8px; color:var(--muted); font:400 13px/1.4 var(--sans); letter-spacing:normal; }
-.home-category-card>span { position:static; grid-column:2; grid-row:2; align-self:end; justify-self:end; color:var(--green); font:400 20px/1 var(--sans); }
-.home-category-card:focus-visible { outline:2px solid var(--green); outline-offset:4px; }
-@media(hover:hover) and (prefers-reduced-motion:no-preference) { .home-category-card { transition:transform .25s ease,border-color .25s ease; } .home-category-card:hover { transform:translateY(-3px); border-color:var(--green); } }
-@media(max-width:1000px) { .home-category-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-@media(max-width:520px) { .home-category-grid { gap:12px; } .home-category-card { grid-template-rows:90px 1fr; grid-template-columns:minmax(0,1fr) 18px; column-gap:6px; padding:20px 16px; min-height:200px; } .home-category-card svg { width:88px; height:88px; } .home-page .home-category-card h3 { font-size:20px; padding:0; overflow-wrap:anywhere; hyphens:auto; } .home-category-card>span { font-size:18px; } }
 .home-page .calculator-section .call-panel { max-width:none; margin-bottom:32px; }
 .home-page .calculator-compact .calculator-content { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.85fr); gap:36px; margin:0; }
 .home-page .calculator-compact .calculator-fields { gap:24px; align-content:start; }
@@ -159,7 +148,7 @@
 body.home-page main .section-heading.home-section-heading > h2 {
   max-width: 26ch;
   margin: 0;
-  font: 650 var(--font-size-display)/1.1 var(--display);
+  font-size: var(--font-size-display);
 }
 .home-page .home-section-heading > p {
   max-width: 60ch;
@@ -229,7 +218,6 @@ body.home-page { --space-section: 88px; }
 .home-page .home-section-heading > h2,
 body.home-page main .section-heading.home-section-heading > h2 { font-size: clamp(40px, 3.6vw, 54px); }
 html[data-theme] body.home-page main h2 { letter-spacing: -.025em; }
-html[data-theme] body.home-page main h3 { font-weight: 550; }
 .home-page :is(.home-catalog, .project-examples, .before-after-section, .window-story) .home-section-heading,
 .home-page .calculator-section .call-panel.home-section-heading {
   grid-template-columns: minmax(0, 1.15fr) minmax(280px, .85fr);
@@ -242,9 +230,6 @@ html[data-theme] body.home-page main h3 { font-weight: 550; }
 .home-page .calculator-section .call-panel.home-section-heading > p { grid-column: 2; grid-row: 1 / span 2; }
 .home-page .calculator-section .call-panel.home-section-heading > .secondary-link { grid-column: 1; }
 
-.home-category-grid { gap: 16px; }
-.home-category-card { min-height: 280px; padding: 32px; background: var(--panel-raised); }
-.home-category-card svg { width: 112px; height: 112px; }
 .home-page .catalog-more { min-width: 190px; margin-top: 24px; }
 
 .home-page .home-solutions-marquee :is(.solutions-gallery-track, .photo-marquee-track) { gap: 20px; }
@@ -281,7 +266,6 @@ html[data-theme] body.home-page main h3 { font-weight: 550; }
   .home-page .home-section-heading > h2,
   body.home-page main .section-heading.home-section-heading > h2 { font-size: var(--font-size-display); }
   .home-page .section-heading.home-section-heading { margin-bottom: 32px; }
-  .home-category-card { min-height: 220px; padding: 24px 20px; }
   .home-page .home-solutions-marquee :is(.solutions-gallery-track, .photo-marquee-track) { gap: 12px; }
   .home-page .home-solutions-marquee :is(.solutions-gallery-track, .photo-marquee-track) a { height: 360px; }
   .home-page .reviews.is-slider .review-card { min-height: 0; padding: 28px 24px; }
@@ -293,14 +277,13 @@ html[data-theme] body.home-page main h3 { font-weight: 550; }
   .home-page .home-contact-offices .home-office-card > div { padding: 20px; }
 }
 @media (max-width: 520px) {
-  .home-category-card { min-height: 210px; padding: 20px 16px; }
   .home-page .home-solutions-marquee :is(.solutions-gallery-track, .photo-marquee-track) a { height: 330px; }
   .home-page .calculator-compact { padding: 20px 16px; }
 }
 
-.home-page .hero-cinema .hero-cinema-call { border-color: #24a84c; background: #24a84c; color: #102418; }
+.home-page .hero-cinema .hero-cinema-call { border-color: var(--green); background: var(--green); color: var(--on-accent); }
 .home-page .hero-cinema .hero-cinema-call-arrow { color: inherit; }
-.home-page .hero-cinema .hero-cinema-call:hover { border-color: #43bf67; background: #43bf67; color: #102418; }
+.home-page .hero-cinema .hero-cinema-call:hover { border-color: var(--green-dark); background: var(--green-dark); color: var(--on-accent); }
 .home-page .hero-cinema .hero-cinema-facts { gap: 20px; padding-top: 20px; }
 .home-page .hero-cinema .hero-cinema-facts > div + div { padding-left: 20px; }
 .home-page .hero-cinema .hero-cinema-facts strong { font-size: 20px; font-weight: 500; }
@@ -323,7 +306,7 @@ html[data-theme] body.home-page main h3 { font-weight: 550; }
 }
 
 .home-page main { background: var(--paper); }
-html[data-theme] body.home-page main :is(.home-category-card, .window-part-labels, .compact-preview-heading, .home-office-card, .review-card) h3 { color: var(--ink); }
+html[data-theme] body.home-page main :is(.window-part-labels, .compact-preview-heading, .home-office-card, .review-card) h3 { color: var(--ink); }
 .home-page :is(.reviews-more, .guides-more, .window-story-skip, .home-contact-all) { color: var(--ink); }
 .home-page :is(.reviews-more, .guides-more, .window-story-skip, .home-contact-all):hover { color: var(--green); }
 .home-page .window-story-bottom { justify-content: flex-end; }
@@ -366,7 +349,6 @@ html[data-theme] body.home-page main :is(.home-category-card, .window-part-label
   .home-page .home-contact-copy > .home-contact-all { grid-column: auto; grid-row: auto; }
   .home-page .home-contact-copy > .home-contact-phone { margin-top: 8px; }
   .home-contact-layout { gap: 32px; }
-  .home-category-card { min-height: 190px; }
   .home-page .home-solutions-marquee :is(.solutions-gallery-track, .photo-marquee-track) a { height: 320px; }
   .home-page .window-stage { aspect-ratio: 640 / 680; }
   .home-page .window-part-labels { gap: 12px; }

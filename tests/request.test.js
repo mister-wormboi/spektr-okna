@@ -56,12 +56,12 @@ test('every shared header targets the home request section, including nested art
     if (file !== path.join(root, 'index.html') && !html.includes('name="robots" content="noindex, nofollow"')) assert.doesNotMatch(html, /data-b24-form=/, file);
     const nav = html.match(/<nav class="header-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
     if (!nav) continue;
-    const links = [...nav.matchAll(/<a class="header-request-link" href="([^"]+)"[^>]*>Оставить заявку<\/a>/g)];
+    const links = [...nav.matchAll(/<a class="header-request-link site-action" href="([^"]+)"[^>]*>Рассчитать стоимость<\/a>/g)];
     assert.equal(links.length, 1, file);
     const destination = new URL(links[0][1], 'file://' + file);
     const target = decodeURIComponent(destination.pathname);
     assert.equal(target.endsWith('/') ? target + 'index.html' : target, path.join(root, 'index.html'), file);
     assert.equal(destination.hash, '#request', file);
   }
-  assert.match(read('templates/articles-shell.tpl'), /class="header-request-link" href="\{\{prefix\}\}#request"/);
+  assert.match(read('templates/articles-shell.tpl'), /class="header-request-link site-action" href="\{\{prefix\}\}#request"/);
 });

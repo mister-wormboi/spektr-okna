@@ -10,7 +10,7 @@ test('database export includes current pages, real catalog and original article 
   const articles = require('../content/articles.json').articles;
   const page = route => records.find(row => row.path === route);
   assert.equal(new Set(records.map(row => row.path)).size, records.length);
-  assert.equal(records.length, 18 + articles.length + articles.filter(a => a.legacy_slug).length);
+  assert.equal(records.length, 19 + articles.length + articles.filter(a => a.legacy_slug).length);
   assert.equal(page('/catalog/').content.catalog.products.length, 41);
   assert.deepEqual(JSON.parse(JSON.stringify(page('/contacts/').content.branches)), require('../content/branches.json'));
   assert.deepEqual(JSON.parse(JSON.stringify(page('/reviews/').content.reviews)), require('../content/reviews.json'));
@@ -43,7 +43,7 @@ test('SQL literals preserve Cyrillic, apostrophes, backslashes and JSON controls
 test('checked-in seed matches source files and only adds missing records', () => {
   const sql = fs.readFileSync(path.join(root, 'database/init.sql'), 'utf8');
   assert.equal(sql, buildSql(records), 'Run node tools/build-database.js after changing page sources');
-  assert.equal((sql.match(/^CREATE TABLE IF NOT EXISTS /gm) || []).length, 13);
+  assert.equal((sql.match(/^CREATE TABLE IF NOT EXISTS /gm) || []).length, 14);
   assert.equal((sql.match(/^ON DUPLICATE KEY UPDATE id = id;/gm) || []).length, records.length);
   assert.doesNotMatch(sql, /^\s*(DROP|TRUNCATE|DELETE|REPLACE)\b/gmi);
   assert.doesNotMatch(sql, /^INSERT INTO [`]?admins/gmi);
