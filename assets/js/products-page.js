@@ -1,5 +1,5 @@
 function selectSpektrProducts(products, { category = 'all', productIds = null, query = '', sort = 'default' } = {}) {
-  const normalize = value => value.toLocaleLowerCase('ru-RU').replaceAll('ё', 'е').replaceAll('рехау','rehau').replaceAll('провин','pro wins').trim();
+  const normalize = value => value.toLocaleLowerCase('ru-RU').replaceAll('ё', 'е').replaceAll('элекс','elex').replaceAll('провин','pro wins').trim();
   const words = normalize(query).split(/\s+/).filter(Boolean);
   const result = products.filter(product => {
     const text = normalize([product.title,product.subtitle,product.description,...product.features].join(' '));
@@ -31,7 +31,8 @@ if (typeof document !== 'undefined') (() => {
   const headerLinks = Array.from(document.querySelectorAll('.header-products-links a'));
   const params = new URLSearchParams(window.location.search);
   let category = categories.some(item=>item.id===params.get('category')) ? params.get('category') : 'all';
-  let collection = collections.some(item=>item.id===params.get('collection')) && category==='windows' ? params.get('collection') : null;
+  const requestedCollection = params.get('collection') === 'rehau' ? 'elex' : params.get('collection');
+  let collection = collections.some(item=>item.id===requestedCollection) && category==='windows' ? requestedCollection : null;
   let task = tasks.find(item => item.id === params.get('task')) || null;
   if (task) { category = task.category; collection = null; }
   let limit = 9;

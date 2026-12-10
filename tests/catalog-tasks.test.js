@@ -29,7 +29,7 @@ test('warmth excludes cold glazing, light includes panoramic options, and task s
   assert.ok(warmth.products.includes('optimal'));
   assert.ok(!warmth.products.includes('cold-balcony'));
   assert.ok(light.products.includes('panoramic'));
-  const matches = selectSpektrProducts(products, { category: warmth.category, productIds: warmth.products, query: 'Intelio' });
+  const matches = selectSpektrProducts(products, { category: warmth.category, productIds: warmth.products, query: 'ELEX Classic 70' });
   assert.ok(matches.length > 0 && matches.length < warmth.products.length);
   assert.ok(matches.every(product => warmth.products.includes(product.id)));
 });

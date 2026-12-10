@@ -5,7 +5,6 @@
   const base = 'https://spektr-okna.ru/';
   const ready = 'produkcija/okna/gotovie-reshenija-spektr/';
   const pro = 'produkcija/okna/prowin-profile/';
-  const rehau = 'produkcija/okna/okna-rehau/';
   const balcony = 'produkcija/osteklenie-balkonov-i-lodzhij/';
   const doors = 'produkcija/dveri/';
   const gates = 'produkcija/rolstavnivorota/';
@@ -24,18 +23,18 @@
   ];
   window.SPEKTR_PRODUCT_TASKS = [
     { id:'warmth', title:'Сохранить тепло', category:'windows',
-      products:['optimal','comfort','energy','pro70','intelio'],
+      products:['optimal','comfort','energy','pro70','elex70'],
       description:'Комплектации с теплосберегающим стеклом и профильные системы для подбора тёплого окна. Стеклопакет и монтаж согласуем под ваше помещение.' },
     { id:'quiet', title:'Уменьшить шум', category:'windows',
-      products:['intelio','grazio','pro70'],
+      products:['elex70','pro70'],
       description:'Оконные системы с подбором стеклопакета и уплотнения под уличный шум. Итоговая звукоизоляция зависит от комплектации и монтажа — обсудим их при расчёте.' },
     { id:'light', title:'Больше света', category:'all',
-      products:['delight','panoramic','al-portal'],
+      products:['elex58','panoramic','al-portal'],
       description:'Профильные системы, панорамное остекление и порталы для светлых проёмов. Размеры стекла, открывание и допустимые нагрузки уточняются по проекту.' }
   ];
   window.SPEKTR_PRODUCT_SUBCATEGORIES = {
     components:[{id:'handles',title:'Оконные ручки',products:['window-handle','locking-handle']},{id:'door-handles',title:'Дверные ручки',products:['door-handle']},{id:'hinges',title:'Петли',products:['hinge']},{id:'seals',title:'Уплотнители',products:['seal']}],
-    windows:[{id:'ready',title:'Готовые комплектации',products:['econom','optimal','comfort','energy','elite']},{id:'pro',title:'Профили PRO WINS',products:['pro58','pro70']},{id:'rehau',title:'Окна REHAU',products:['delight','grazio','intelio','blitz']},{id:'custom',title:'Нестандартные окна',products:['unusual']}],
+    windows:[{id:'ready',title:'Готовые комплектации',products:['econom','optimal','comfort','energy','elite']},{id:'pro',title:'Профили PRO WINS',products:['pro58','pro70']},{id:'elex',title:'Окна ELEX',products:['elex58','elex70']},{id:'custom',title:'Нестандартные окна',products:['unusual']}],
     balconies:[{id:'warm',title:'Тёплое остекление',products:['warm-balcony']},{id:'cold',title:'Холодное остекление',products:['cold-balcony']}],
     doors:[{id:'entrance',title:'Входные двери',products:['entrance']},{id:'interior',title:'Межкомнатные двери',products:['interior']},{id:'balcony',title:'Балконные двери',products:['balcony-door']}],
     gates:[{id:'shutters',title:'Рольставни',products:['shutters']},{id:'gates',title:'Гаражные ворота',products:['roller-gate','sectional']},{id:'automation',title:'Автоматика',products:['automation']}],
@@ -46,16 +45,14 @@
   const records = [
     ['econom','windows','Окна ПВХ «Спектр Эконом»','Pro Wins · 58 мм','Базовая комплектация пластикового окна для дома и квартиры.', ['Профиль Pro Wins, 58 мм','3 камеры профиля','Стеклопакет 24 мм','Фурнитура Siegenia'],ready,'tilt-window'],
     ['optimal','windows','Окна ПВХ «Спектр Оптимальный»','Pro Wins · 58 мм','Комплектация со стеклопакетом с теплосберегающим покрытием.', ['Профиль Pro Wins, 58 мм','3 камеры профиля','Стеклопакет 24 мм','Фурнитура Siegenia'],ready,'transom'],
-    ['comfort','windows','Окна ПВХ «Спектр Комфорт»','REHAU Euro-Design','Оконная система с теплосберегающим стеклопакетом и двухлепестковым уплотнителем.', ['Профиль REHAU Euro-Design, 60 мм','3 камеры профиля','Стеклопакет 24 мм','Фурнитура Siegenia'],ready,'tilt-window'],
-    ['energy','windows','Окна ПВХ «Спектр Энерго»','REHAU · ClimaGuard Solar','Комплектация с мультифункциональным стеклом для защиты от солнца и сохранения тепла.', ['Профиль REHAU Intelio','Мультифункциональный стеклопакет ClimaGuard Solar','Фурнитура Siegenia','Микропроветривание'],ready,'tilt-window'],
-    ['elite','windows','Окна ПВХ «Спектр Элит»','REHAU Delight Design','Комплектация с мультифункциональным стеклопакетом и противовзломной фурнитурой.', ['Профиль REHAU Delight Design, 70 мм','5 камер профиля','Стеклопакет ClimaGuard Solar, 32 мм','Противовзломная фурнитура Siegenia'],ready,'transom'],
+    ['comfort','windows','Окна ПВХ «Спектр Комфорт»','Профиль ELEX','Оконная система с теплосберегающим стеклопакетом и двухлепестковым уплотнителем.', ['Профиль ELEX, глубину подберём при расчёте','Стеклопакет 24 мм','Фурнитура Siegenia'],ready,'tilt-window'],
+    ['energy','windows','Окна ПВХ «Спектр Энерго»','ELEX · ClimaGuard Solar','Комплектация с мультифункциональным стеклом для защиты от солнца и сохранения тепла.', ['Профиль ELEX','Мультифункциональный стеклопакет ClimaGuard Solar','Фурнитура Siegenia','Микропроветривание'],ready,'tilt-window'],
+    ['elite','windows','Окна ПВХ «Спектр Элит»','Профиль ELEX','Комплектация с мультифункциональным стеклопакетом и противовзломной фурнитурой.', ['Профиль ELEX, глубину подберём при расчёте','Стеклопакет ClimaGuard Solar, 32 мм','Противовзломная фурнитура Siegenia'],ready,'transom'],
     ['pro58','windows','Окна ПВХ PRO WINS 58','Профиль · 58 мм','Профильная система для пластиковых окон с монтажной глубиной 58 мм.', ['Монтажная глубина 58 мм','4 камеры профиля','Индивидуальные размеры'],pro,'tilt-window'],
     ['pro70','windows','Окна ПВХ PRO WINS 70','Профиль · 70 мм','Пятикамерная профильная система с монтажной глубиной 70 мм.', ['Монтажная глубина 70 мм','5 камер профиля','Индивидуальная комплектация'],pro,'tilt-window'],
     ['unusual','windows','Окна ПВХ нестандартной формы','Индивидуальная форма','Окна для проёмов нестандартной формы и размеров.', ['Арочные конструкции','Мансардные решения','Изготовление по размерам'], 'produkcija/okna/','transom'],
-    ['delight','windows','Окна ПВХ REHAU Delight Design','Профиль REHAU','Профильная система из линейки окон REHAU в ассортименте «Спектр».', ['Подбор стеклопакета и открывания','Изготовление по размерам'],rehau,'tilt-window'],
-    ['grazio','windows','Окна ПВХ REHAU Grazio','Профиль REHAU','Система REHAU для остекления жилых помещений.', ['Подбор цвета и комплектации','Изготовление по размерам'],rehau,'tilt-window'],
-    ['intelio','windows','Окна ПВХ REHAU Intelio','Профиль REHAU','Оконная система с индивидуальным подбором стеклопакета и фурнитуры.', ['Подбор комплектации под помещение','Изготовление по размерам'],rehau,'transom'],
-    ['blitz','windows','Окна ПВХ REHAU Blitz New','Профиль REHAU','Профильная система REHAU для пластиковых окон.', ['Подбор створок и открывания','Изготовление по размерам'],rehau,'tilt-window'],
+    ['elex58','windows','Окна ПВХ ELEX Classic 58','Профиль · 58 мм','Оконная система ELEX с монтажной глубиной 58 мм. Стеклопакет и открывание подберём под ваш проём.', ['Монтажная глубина 58 мм','Изготовление по размерам'], 'produkcija/okna/','tilt-window'],
+    ['elex70','windows','Окна ПВХ ELEX Classic 70','Профиль · 70 мм','Оконная система ELEX с монтажной глубиной 70 мм. Поможем подобрать стеклопакет и фурнитуру для вашего проекта.', ['Монтажная глубина 70 мм','Индивидуальная комплектация'], 'produkcija/okna/','transom'],
     ['warm-balcony','balconies','Тёплое остекление балкона из ПВХ','ПВХ · балконы и лоджии','Остекление с профилем ПВХ и стеклопакетом для сохранения тепла.', ['Профиль ПВХ со стеклопакетом','Поворотные и поворотно-откидные створки','Возможность внутренней отделки'],balcony,'balcony-block'],
     ['cold-balcony','balconies','Холодное алюминиевое остекление балкона','Алюминий · балконы и лоджии','Лёгкие алюминиевые конструкции для балконов и лоджий без жилого утепления.', ['Алюминиевые рамы','Возможность раздвижного открывания','Подбор по состоянию основания'],balcony],
     ['entrance','doors','Входные двери ПВХ','ПВХ · входная группа','Двери ПВХ для входа в дом или помещение.', ['Подбор заполнения','Изготовление по размерам','Индивидуальная комплектация'],doors,'entrance-door'],
@@ -126,7 +123,7 @@
     aluminium:'https://www.tbm.ru/alyuminievye-sistemy-alumark'
   };
   const sceneImages={
-    econom:'window',optimal:'window',comfort:'window',energy:'window',elite:'window',delight:'window',grazio:'window',intelio:'window',blitz:'window',pro58:'profile',pro70:'profile',
+    econom:'window',optimal:'window',comfort:'window',energy:'window',elite:'window',elex58:'window',elex70:'window',pro58:'profile',pro70:'profile',
     'warm-balcony':'balconies',entrance:'doors',sectional:'gates',matte:'ceilings',cassette:'blinds','al-portal':'aluminium'
   };
   window.SPEKTR_PRODUCTS = records.map(([id,category,title,subtitle,description,features,source,image]) => ({
@@ -147,7 +144,7 @@
   const collectionCopy = {
     ready:['Окна ПВХ «Спектр»','Пять комплектаций: от базового «Эконом» до «Элит». Подберём подходящую для вашего дома.'],
     pro:['Окна ПВХ PRO WINS','Профильные системы 58 и 70 мм. Выбор глубины профиля и стеклопакета под вашу задачу.'],
-    rehau:['Окна ПВХ REHAU','Delight Design, Grazio, Intelio и Blitz New. Поможем разобраться в различиях.'],
+    elex:['Окна ПВХ ELEX','Профильные системы ELEX Classic 58 и 70 мм. Подберём стеклопакет и открывание под ваш проём.'],
     custom:['Окна ПВХ нестандартной формы','Арочные и другие нестандартные формы. Изготовление под ваш проём.']
   };
   window.SPEKTR_WINDOW_COLLECTIONS = window.SPEKTR_PRODUCT_SUBCATEGORIES.windows.map(group => ({

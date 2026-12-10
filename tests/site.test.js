@@ -2,7 +2,9 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { renderHomeWorkPhotos } = require('../tools/home-work-photos');
 const root = path.resolve(__dirname, '..');
+const home = path.join(root, 'index.html');
 function files(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
     if (entry.name.startsWith('.') || entry.name === 'node_modules') return [];
@@ -29,7 +31,8 @@ test('all pages have unique IDs and valid local resources and anchors', () => {
   const articles = JSON.parse(fs.readFileSync(path.join(root, 'content/articles.json'), 'utf8')).articles;
   assert.equal(pages.length, 20 + articles.length + articles.filter(a => a.legacy_slug).length);
   for (const file of pages) {
-    const source = fs.readFileSync(file, 'utf8');
+    let source = fs.readFileSync(file, 'utf8');
+    if (file === home) source = renderHomeWorkPhotos(source, root);
     const pageIds = ids(source);
     assert.equal(new Set(pageIds).size, pageIds.length, `Duplicate IDs: ${file}`);
     for (const tag of source.matchAll(/<[a-z][^>]*>/gi)) {
@@ -81,18 +84,23 @@ test('header and footer styles have a single owner; type scale is loaded last', 
 test('real gallery photos reserve space and use unique lightweight previews', () => {
   for (const page of ['index.html', 'solutions/index.html']) {
     const source = fs.readFileSync(path.join(root, page), 'utf8');
-    const gallery = page === 'solutions/index.html' ? source.match(/<div class="solutions-gallery-track">([\s\S]*?)<\/div>/)[1] : source;
+    const isHome = page === 'index.html';
+    const rendered = isHome ? renderHomeWorkPhotos(source, root) : source;
+    const gallery = rendered.match(/<div class="solutions-gallery-track">([\s\S]*?)<\/div>/)[1];
     const images = [...gallery.matchAll(/<img[^>]+src="[^"]*assets\/solutions\/[^>]+>/g)].map(m => attrs(m[0]));
-    const expected = page === 'solutions/index.html' ? 35 : 23;
+    const expected = isHome ? fs.readdirSync(path.join(root, 'assets/solutions/main'), { withFileTypes: true })
+      .filter(entry => entry.isFile() && !entry.name.startsWith('.') && /\.(webp|jpe?g|png|avif|gif)$/i.test(entry.name)).length : 35;
     assert.equal(images.length, expected);
     assert.equal(new Set(images.map(image => image.src)).size, expected);
     for (const image of images) {
-      assert.match(image.src, /\/thumbs\//);
-      assert.equal(Number(image.width), 640);
-      assert.ok(Number(image.height) > 0);
+      assert.match(image.src, page === 'index.html' ? /\/solutions\/main\// : /\/solutions\/thumbs\//);
+      if (!isHome || image.width) {
+        assert.equal(Number(image.width), 640);
+        assert.ok(Number(image.height) > 0);
+      }
       assert.equal(image.decoding, 'async');
     }
-    assert.ok(images.filter(image => image.loading === 'lazy').length >= 15);
+    assert.ok(images.filter(image => image.loading === 'lazy').length >= Math.min(15, expected));
     assert.doesNotMatch(source, /legacy-solutions/);
   }
   const css = fs.readFileSync(path.join(root, 'assets/css/solutions.css'), 'utf8');
@@ -103,6 +111,30 @@ test('real gallery photos reserve space and use unique lightweight previews', ()
   const size = files => files.reduce((total, file) => total + fs.statSync(file).size, 0);
   assert.equal(thumbs.length, 35);
   assert.ok(size(thumbs) < size(full) * .3);
+});
+
+test('public home gallery adds and removes files from its photo folder', t => {
+  const os = require('node:os');
+  const { buildPublic } = require('../tools/build-public');
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'spektr-home-photos-'));
+  t.after(() => fs.rmSync(temp, { recursive: true, force: true }));
+  const source = path.join(temp, 'source');
+  const folder = path.join(source, 'assets/solutions/main');
+  const output = path.join(temp, 'public');
+  const name = 'Балкон & терраса.JPG';
+  fs.mkdirSync(folder, { recursive: true });
+  fs.copyFileSync(path.join(root, 'index.html'), path.join(source, 'index.html'));
+  fs.writeFileSync(path.join(folder, name), '');
+  fs.writeFileSync(path.join(folder, 'notes.txt'), '');
+  const home = () => fs.readFileSync(path.join(output, 'index.html'), 'utf8');
+
+  buildPublic(output, false, source);
+  assert.ok(home().includes(`assets/solutions/main/${encodeURIComponent(name)}`));
+  assert.match(home(), /alt="Балкон &amp; терраса"/);
+  assert.doesNotMatch(home(), /notes\.txt|arched-window-interior\.webp\?v=/);
+  fs.unlinkSync(path.join(folder, name));
+  buildPublic(output, false, source);
+  assert.ok(!home().includes(encodeURIComponent(name)));
 });
 
 test('all pages declare responsive viewport; mobile assets and controls are linked', () => {

@@ -13,10 +13,13 @@ $root = realpath($state . '/' . $pointer['release'] . '/public');
 $relative = str_ends_with($route, '/') ? $route . 'index.html' : $route;
 $file = $root ? realpath($root . '/' . ltrim($relative, '/')) : false;
 if (!$file || !str_starts_with($file, $root . DIRECTORY_SEPARATOR) || !is_file($file)) { http_response_code(404); exit('Not found'); }
-$ext = pathinfo($file, PATHINFO_EXTENSION);
+$ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
 $types = ['html' => 'text/html', 'xml' => 'application/xml', 'txt' => 'text/plain', 'js' => 'text/javascript'];
-if (!isset($types[$ext])) { http_response_code(404); exit; }
-header('Content-Type: ' . $types[$ext] . '; charset=utf-8');
+$images = ['webp' => 'image/webp', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'avif' => 'image/avif', 'gif' => 'image/gif'];
+$isHomePhoto = dirname($route) === '/assets/solutions/main';
+$type = $isHomePhoto ? ($images[$ext] ?? null) : ($types[$ext] ?? null);
+if (!$type) { http_response_code(404); exit; }
+header('Content-Type: ' . $type . ($isHomePhoto ? '' : '; charset=utf-8'));
 header('Cache-Control: no-cache');
 header('X-Content-Type-Options: nosniff');
 if ($_SERVER['REQUEST_METHOD'] !== 'HEAD') readfile($file);

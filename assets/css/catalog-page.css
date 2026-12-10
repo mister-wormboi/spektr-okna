@@ -74,9 +74,13 @@ html:has(.product-dialog[open]) { overflow:hidden; }
 #productDialogPriceNote { color:var(--muted); line-height:1.6; border-top:1px solid var(--line); padding-top:24px; }
 .product-dialog-call { display:inline-block; padding:16px 24px; margin-top:12px; background:var(--green); color:var(--on-accent); text-decoration:none; }
 .catalog-page :is(button,a,input,select):focus-visible { outline:2px solid var(--green); outline-offset:4px; }
+.catalog-page .product-search-field input:focus { outline:none; }
+.product-search-field:focus-within { outline:2px solid var(--green); outline-offset:-1px; }
 .catalog-page [hidden] { display:none !important; }
-@media(hover:hover) and (prefers-reduced-motion:no-preference) {
- .product-card:hover { transform:translateY(-4px); border-color:var(--green); }
+@media(hover:hover) and (pointer:fine) {
+ .catalog-page .catalog-full .product-card:hover { transform:none; border-color:var(--green); }
+ .catalog-page .catalog-full .product-card:hover .product-studio-photo img { transform:none; }
+ .catalog-page .product-card:hover .product-title-action { color:var(--green); }
 }
 @media(max-width:1100px) {
  .catalog-intro { gap:32px; }

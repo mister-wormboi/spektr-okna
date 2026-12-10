@@ -11,7 +11,7 @@ test('database export includes current pages, real catalog and original article 
   const page = route => records.find(row => row.path === route);
   assert.equal(new Set(records.map(row => row.path)).size, records.length);
   assert.equal(records.length, 19 + articles.length + articles.filter(a => a.legacy_slug).length);
-  assert.equal(page('/catalog/').content.catalog.products.length, 41);
+  assert.equal(page('/catalog/').content.catalog.products.length, 39);
   assert.deepEqual(JSON.parse(JSON.stringify(page('/contacts/').content.branches)), require('../content/branches.json'));
   assert.deepEqual(JSON.parse(JSON.stringify(page('/reviews/').content.reviews)), require('../content/reviews.json'));
   for (const article of articles) {

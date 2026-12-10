@@ -131,12 +131,6 @@ if (typeof document !== 'undefined') (() => {
       + (result.surcharge ? ` + ${money(result.surcharge)} ₽ за дополнительные открывающиеся створки` : '')
       + (result.multiplier > 1 ? '. Затем +15% за двухкамерный стеклопакет.' : '.')
       + (!result.standard ? ' Единый тариф без надбавок за профиль, створки и камеры.' : '') : '';
-    document.querySelectorAll('[data-calculator-link]').forEach(link => {
-      const url = new URL(link.href);
-      transferFields.forEach(id => url.searchParams.set(id, byId(id).value));
-      url.searchParams.set('opening', openingControl.value);
-      link.href = url.href;
-    });
   }
   root.addEventListener('input', update);
   root.querySelectorAll('[data-sashes]').forEach(button => button.addEventListener('click', () => {

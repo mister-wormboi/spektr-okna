@@ -1,6 +1,7 @@
 // Export an allowlisted webroot. Configuration, content sources and tests stay private.
 const fs = require('node:fs');
 const path = require('node:path');
+const { renderHomeWorkPhotos } = require('./home-work-photos');
 const root = path.resolve(__dirname, '..');
 const pageDirs = ['about','articles','calculator','catalog','conf','contacts','dileram','information','request','reviews','solutions','ustanovka-okon','window-inside'];
 function buildPublic(output = path.join(root, '.data/public'), withAdmin = false, source = root) {
@@ -15,6 +16,8 @@ function buildPublic(output = path.join(root, '.data/public'), withAdmin = false
   for (const dir of pageDirs) copy(dir, publicOnly);
   copy('assets');
   for (const file of ['index.html','robots.txt','sitemap.xml','.htaccess']) copy(file);
+  const home = path.join(output, 'index.html');
+  if (fs.existsSync(home)) fs.writeFileSync(home, renderHomeWorkPhotos(fs.readFileSync(home, 'utf8'), source));
   if (withAdmin) {
     copy('admin', file => fs.statSync(file).isDirectory() || (/\.(?:php|js|css)$/.test(file) || path.basename(file)==='.htaccess') && !file.endsWith('config.example.php'));
     copy('public.php');

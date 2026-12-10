@@ -111,7 +111,7 @@ test('shared headers have the requested row order, a labelled disclosure and def
     assert.match(html, /<header class="site-header">/, file);
     assert.match(html, /assets\/css\/header-refresh\.css\?v=/, file);
     const actions = html.match(/<div class="header-actions">([\s\S]*?)<\/div>/)[1];
-    assert.match(actions, /Рассчитать стоимость[\s\S]*?tel:\+79895175699[\s\S]*?Связаться с нами/);
+    assert.match(actions, /tel:\+79895175699[\s\S]*?Связаться с нами[\s\S]*?Рассчитать стоимость/);
     assert.doesNotMatch(actions, /Калькулятор|Контакты/);
     assert.doesNotMatch(html, /class="header-tagline"/);
     const links = html.match(/<div class="header-links">([\s\S]*?)<\/nav>/)[1];
@@ -138,6 +138,7 @@ test('shared headers have the requested row order, a labelled disclosure and def
     assert.match(html, /class="header-menu-toggle"[^>]*aria-expanded="false"[^>]*aria-controls="headerMenu"/);
     assert.equal((html.match(/id="headerMenu"/g) || []).length, 1);
     assert.equal((html.match(/assets\/js\/header\.js(?:\?[^"]*)?" defer/g) || []).length, 1);
+    assert.match(html, /assets\/js\/branch-phones\.js(?:\?[^"]*)?" defer[\s\S]*?assets\/js\/header\.js/, file);
     assert.match(html, /class="header-mobile-call" href="tel:\+79895175699"/);
     assert.match(html, /class="header-mobile-call"[^>]*><span>8 \(989\) 517-56-99<\/span><\/a>/);
     assert.doesNotMatch(html.match(/<nav class="header-nav"[\s\S]*?<\/nav>/)[0], /data-theme-toggle/);
@@ -153,4 +154,17 @@ test('shared reading progress is injected once and uses the home page behavior',
   assert.match(readingProgress, /scrollY \/ pageHeight/);
   const css = fs.readFileSync(path.join(__dirname, '../assets/css/home-refresh.css'), 'utf8');
   assert.match(css, /\.reading-progress span \{\s*animation: home-reading-progress/);
+});
+
+test('office picker uses verified sales numbers, including the Yeysk mobile number', () => {
+  const window = {};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../assets/js/branch-phones.js'), 'utf8'), { window });
+  assert.deepEqual(Object.fromEntries(window.SPEKTR_BRANCH_PHONES.map(({ id, phone }) => [id, phone.number])), {
+    'rostov-aleksandrovka': '+79882530344',
+    'rostov-zorge': '+79896164445',
+    azov: '+79895175699',
+    kuleshovka: '+79896350069',
+    bataysk: '+79885636444',
+    eysk: '+79182104069',
+  });
 });

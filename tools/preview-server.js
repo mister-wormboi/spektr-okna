@@ -3,8 +3,9 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { createArticleViewStore } = require('./article-view-store');
+const { renderHomeWorkPhotos } = require('./home-work-photos');
 const root = path.resolve(__dirname, '..');
-const types = { '.xml': 'application/xml; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp', '.mp4': 'video/mp4', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff': 'font/woff', '.woff2': 'font/woff2', '.ttf': 'font/ttf' };
+const types = { '.xml': 'application/xml; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp', '.mp4': 'video/mp4', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.avif': 'image/avif', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.woff': 'font/woff', '.woff2': 'font/woff2', '.ttf': 'font/ttf' };
 function createServer({ views } = {}) {
   if (!views) {
     const articles = JSON.parse(fs.readFileSync(path.join(root, 'content/articles.json'), 'utf8')).articles;
@@ -48,6 +49,12 @@ function createServer({ views } = {}) {
     file = path.resolve(root, '.' + relative);
     if (!file.startsWith(root + path.sep) && file !== root) { res.writeHead(403).end(); return; }
     if (fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
+    if (file === path.join(root, 'index.html')) {
+      const html = renderHomeWorkPhotos(fs.readFileSync(file, 'utf8'), root);
+      res.writeHead(200, { 'Content-Type': types['.html'], 'Content-Length': Buffer.byteLength(html), 'Cache-Control': 'no-store' });
+      res.end(req.method === 'HEAD' ? undefined : html);
+      return;
+    }
     const stat = fs.statSync(file);
     if (!stat.isFile()) { res.writeHead(404).end(); return; }
     let start = 0, end = stat.size - 1, status = 200;
@@ -59,7 +66,7 @@ function createServer({ views } = {}) {
       if (start > end || start >= stat.size) { res.writeHead(416, { 'Content-Range': `bytes */${stat.size}` }).end(); return; }
       status = 206;
     }
-    const headers = { 'Content-Type': types[path.extname(file)] || 'application/octet-stream', 'Content-Length': end - start + 1, 'Accept-Ranges': 'bytes', 'Cache-Control': 'no-cache' };
+    const headers = { 'Content-Type': types[path.extname(file).toLowerCase()] || 'application/octet-stream', 'Content-Length': end - start + 1, 'Accept-Ranges': 'bytes', 'Cache-Control': 'no-cache' };
     if (status === 206) headers['Content-Range'] = `bytes ${start}-${end}/${stat.size}`;
     res.writeHead(status, headers);
     if (req.method === 'HEAD') { res.end(); return; }

@@ -80,7 +80,7 @@ test('catalogue directions and window choices exist in HTML without executing cl
   assert.match(grid, /href="okna\/"/);
   for (const text of ['ПВХ конструкции', 'Алюминиевые конструкции', 'Балконная дверь']) assert.ok(grid.includes(text));
   const windows = read('catalog/okna/index.html');
-  for (const text of ['REHAU', 'PRO WINS', '6 500', 'без монтажа и доставки']) assert.ok(windows.includes(text));
+  for (const text of ['ELEX', 'PRO WINS', '6 500', 'без монтажа и доставки']) assert.ok(windows.includes(text));
   assert.match(read('ustanovka-okon/index.html'), /Калькулятор на сайте считает только изделие/);
 });
 

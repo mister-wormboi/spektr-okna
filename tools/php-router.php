@@ -10,7 +10,9 @@ foreach ($parts as $part) {
         http_response_code(404); exit('Not found');
     }
 }
-if (!str_starts_with($route, '/admin') && is_file((getenv('SPEKTR_PUBLICATION_DIR') ?: $root . '/.data/publications') . '/current.json') && (!str_starts_with($route, '/assets/') || $route === '/assets/js/products-data.js')) {
+$releaseAsset = in_array($route, ['/assets/js/products-data.js', '/assets/js/branch-phones.js'], true)
+    || preg_match('~^/assets/solutions/main/[^/]+\.(webp|jpe?g|png|avif|gif)$~iD', $route);
+if (!str_starts_with($route, '/admin') && is_file((getenv('SPEKTR_PUBLICATION_DIR') ?: $root . '/.data/publications') . '/current.json') && (!str_starts_with($route, '/assets/') || $releaseAsset)) {
     require $root . '/public.php'; return true;
 }
 $target = realpath($root . '/' . ltrim($route, '/'));
@@ -27,7 +29,7 @@ if (str_ends_with($target, '.php')) {
     require $target; return true;
 }
 if (str_starts_with($relative, 'admin/') && !in_array($relative, ['admin/admin.js', 'admin/admin.css'], true)) { http_response_code(404); exit('Not found'); }
-if (!preg_match('/\.(html|css|js|svg|png|webp|jpg|jpeg|gif|ico|woff2?|ttf|mp4|xml|txt)$/i', $target)) { http_response_code(404); exit('Not found'); }
+if (!preg_match('/\.(html|css|js|svg|png|webp|jpg|jpeg|avif|gif|ico|woff2?|ttf|mp4|xml|txt)$/i', $target)) { http_response_code(404); exit('Not found'); }
 if (!in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD'], true)) { header('Allow: GET, HEAD'); http_response_code(405); exit; }
 // PHP's built-in static server does not provide the video ranges the site needs.
 if (str_ends_with($target, '.mp4')) {

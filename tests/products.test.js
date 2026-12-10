@@ -26,9 +26,10 @@ test('new assortment links to Spektr and has complete categories, details and lo
 test('product search combines category, words, characteristics and Russian brand spelling',()=>{
   assert.deepEqual(selectSpektrProducts(products,{category:'doors',query:'балконные'}).map(item=>item.id),['balcony-door']);
   assert.deepEqual(selectSpektrProducts(products,{query:'  ТЕПЛОЕ  балкона '}).map(item=>item.id),['warm-balcony']);
-  assert.deepEqual(selectSpektrProducts(products,{query:'рехау'}).map(item=>item.id),selectSpektrProducts(products,{query:'REHAU'}).map(item=>item.id));
+  assert.deepEqual(selectSpektrProducts(products,{query:'элекс'}).map(item=>item.id),selectSpektrProducts(products,{query:'ELEX'}).map(item=>item.id));
+  assert.deepEqual(selectSpektrProducts(products,{query:'ELEX Classic'}).map(item=>item.id),['elex58','elex70']);
   assert.ok(selectSpektrProducts(products,{query:'Siegenia'}).some(item=>item.id==='comfort'));
-  assert.equal(selectSpektrProducts(products,{category:'ceilings',query:'REHAU'}).length,0);
+  assert.equal(selectSpektrProducts(products,{category:'ceilings',query:'ELEX'}).length,0);
   assert.equal(selectSpektrProducts(products,{query:'несуществующий товар'}).length,0);
 });
 
@@ -73,7 +74,7 @@ test('prices are one existing example per direction, not invented per product or
     assert.equal(product.priceLabel,undefined);
   }
   assert.equal(context.window.SPEKTR_CATALOG_DIRECTIONS.length,categories.length);
-  assert.deepEqual(Array.from(context.window.SPEKTR_WINDOW_COLLECTIONS,item=>item.id),['ready','pro','rehau','custom']);
+  assert.deepEqual(Array.from(context.window.SPEKTR_WINDOW_COLLECTIONS,item=>item.id),['ready','pro','elex','custom']);
 });
 
 test('catalogue removes redundant all/windows labels and explains estimates before selection',()=>{

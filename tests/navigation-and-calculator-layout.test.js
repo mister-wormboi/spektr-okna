@@ -45,7 +45,8 @@ test('full calculator keeps all five steps and options visible rather than short
   for(const option of ['value="Prowins"','value="Elex"','value="58"','value="70"','value="4"'])assert.ok(fields.includes(option));
   assert.match(html,/id="calcWindowPreview"[^>]*role="img"[^>]*aria-label=/);
   assert.match(html,/class="calculator-price-details"><summary>Как получилась сумма/);
-  assert.match(html,/data-calculator-link/);
+  assert.match(html,/class="secondary-link calculator-back" href="\.\.\/#quick-estimate">Быстрый расчёт на главной/);
+  assert.match(read('index.html'), /<section class="quick-estimate" id="quick-estimate"/);
   assert.match(html,/Итоговую стоимость согласуем после замера/);
   const css=read('assets/css/calculator-page.css');
   assert.match(css,/\.calculator-detailed \.calculator-summary \{ position:static;/);

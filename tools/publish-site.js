@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {spawnSync} = require('node:child_process');
 const {buildPublic} = require('./build-public');
-const {plain} = require('./build-database');
+const {plain, loadRecords} = require('./build-database');
 const root = path.resolve(__dirname, '..');
 const escape = v => String(v || '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 function publicHtmlFiles(directory) {
@@ -21,6 +21,31 @@ function updateSavedButtons(html) {
     .replace(/(<a class="footer-request site-action"[^>]*>)Получить расчёт стоимости<\/a>/g, '$1Рассчитать стоимость</a>')
     .replace('class="quick-estimate-next"', 'class="quick-estimate-next site-action site-action-solid"')
     .replace(/<button type="button" (data-topic=|id="resetReviews")/g, '<button type="button" class="site-action" $1');
+}
+
+function updateSavedCatalog(catalog) {
+  const legacyIds = new Set(['delight', 'grazio', 'intelio', 'blitz']);
+  if (!catalog.products?.some(product => legacyIds.has(product.id))) return catalog;
+
+  const current = loadRecords().find(row => row.path === '/catalog/').content.catalog;
+  const updatedPackages = new Set(['comfort', 'energy', 'elite']);
+  const currentProducts = new Map(current.products.map(product => [product.id, product]));
+  const missingElex = ['elex58', 'elex70'].filter(id => !catalog.products.some(product => product.id === id));
+  return {
+    ...catalog,
+    products: catalog.products.filter(product => !legacyIds.has(product.id)).map(product =>
+      updatedPackages.has(product.id) && /rehau/i.test(JSON.stringify(product))
+        ? currentProducts.get(product.id) : product
+    ).concat(missingElex.map(id => currentProducts.get(id))),
+    product_subcategories: { ...catalog.product_subcategories, windows: current.product_subcategories.windows },
+    window_collections: current.window_collections,
+    product_tasks: (catalog.product_tasks || current.product_tasks).map(task => ({
+      ...task,
+      products: [...new Set(task.products.map(id =>
+        legacyIds.has(id) ? (id === 'intelio' || id === 'grazio' ? 'elex70' : 'elex58') : id
+      ))],
+    })),
+  };
 }
 
 function publish(records, stateDirectory) {
@@ -44,9 +69,10 @@ function publish(records, stateDirectory) {
     if (get('/contacts/')?.branches) json('branches.json',get('/contacts/').branches);
     if (get('/reviews/')?.reviews) json('reviews.json',get('/reviews/').reviews);
     if (get('/solutions/')?.photos) json('project-photos.json',{photos:get('/solutions/').photos});
-    if (get('/catalog/')?.catalog) {
+    const savedCatalog = get('/catalog/')?.catalog;
+    if (savedCatalog) {
       const file=path.join(source,'assets/js/products-data.js');
-      fs.appendFileSync(file,'\n'+Object.entries(get('/catalog/').catalog).map(([key,value]) => `window[${JSON.stringify('SPEKTR_'+key.toUpperCase())}]=${JSON.stringify(value).replaceAll('<','\\u003c')};`).join('\n'));
+      fs.appendFileSync(file,'\n'+Object.entries(updateSavedCatalog(savedCatalog)).map(([key,value]) => `window[${JSON.stringify('SPEKTR_'+key.toUpperCase())}]=${JSON.stringify(value).replaceAll('<','\\u003c')};`).join('\n'));
     }
     const seo=JSON.parse(fs.readFileSync(path.join(source,'content/seo.json')));
     const home = fs.readFileSync(path.join(source, 'index.html'), 'utf8');
@@ -76,10 +102,10 @@ function publish(records, stateDirectory) {
         }
       }
       fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,html);
-      seo.pages[row.path]={title:row.seo_title || row.title,description:row.seo_description || ''};
+      seo.pages[row.path]={title:row.seo_title || row.title,description:(row.seo_description || '').replaceAll('REHAU и PRO WINS', 'ELEX и PRO WINS')};
     }
     json('seo.json',seo);
-    for(const tool of ['build-articles.js','build-catalog-preview.js','build-reviews.js','build-local-pages.js']) {
+    for(const tool of ['build-articles.js','build-catalog-preview.js','build-reviews.js','build-local-pages.js','build-branch-phones.js']) {
       const result=spawnSync(process.execPath,[path.join(source,'tools',tool)],{cwd:source,encoding:'utf8',timeout:60000,maxBuffer:1024*1024});
       if(result.status!==0) throw Error(`Publication builder failed: ${tool}`);
     }
@@ -89,6 +115,11 @@ function publish(records, stateDirectory) {
       if(!fs.existsSync(file))throw Error('A generated page is missing');
       let html=fs.readFileSync(file,'utf8');
       let main = row.content?.main_html;
+      if (main && row.path === '/catalog/okna/') {
+        const elex = html.match(/<article><h3>Окна ELEX<\/h3>[\s\S]*?<\/article>/)?.[0];
+        if (elex) main = main.replace(/<article><h3>Окна REHAU<\/h3>[\s\S]*?<\/article>/, () => elex);
+      }
+      if (main) main = main.replaceAll('REHAU и PRO WINS', 'ELEX и PRO WINS');
       if (row.path === '/dileram/' && main?.includes('assets/information-open-window.mp4')) {
         const dealerHero = /<section class="dealer-hero hero-cinema"[^>]*>[\s\S]*?<\/section>/;
         const generatedHero = html.match(dealerHero)?.[0];
@@ -131,6 +162,10 @@ function publish(records, stateDirectory) {
       }
       if (row.path === '/contacts/') {
         html = html.replace(extraContactsSection, section => section.replace('<h2>Производственные площадки ЗМК «Спектр»</h2>', '<h2>Производство «Спектр»</h2>'));
+      }
+      if (row.path === '/calculator/') {
+        html = html.replace('class="secondary-link calculator-back" href="../#calculator" data-calculator-link',
+          'class="secondary-link calculator-back" href="../#quick-estimate"');
       }
       if (row.path === '/contacts/' || row.path === '/dileram/') {
         html = html.replace(/^[ \t]*<button class="hero-video-toggle"[^>]*>[\s\S]*?<\/button>[ \t]*\r?\n?/m, '');
@@ -188,7 +223,7 @@ function publish(records, stateDirectory) {
       const original = fs.readFileSync(file, 'utf8');
       let html = original;
       for (const [before, after] of replacements) html = html.replaceAll(before, () => after);
-      html = html.replace(/products-data\.js(?:\?[^"'\s>]*)?/g, 'products-data.js?v=' + stamp);
+      html = html.replace(/(products-data|branch-phones)\.js(?:\?[^"'\s>]*)?/g, '$1.js?v=' + stamp);
       if (html !== original) fs.writeFileSync(file, html);
     }
     buildPublic(web,false,source);

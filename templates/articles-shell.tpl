@@ -20,8 +20,9 @@
   <link rel="stylesheet" href="{{prefix}}assets/css/night.css?v=20261207-consistency">
   <link rel="stylesheet" href="{{prefix}}assets/css/articles.css?v=20261024-cards">
   {{detail_css}}
-  <link rel="stylesheet" href="{{prefix}}assets/css/header-refresh.css?v=20261207-consistency">
-  <script src="{{prefix}}assets/js/header.js?v=20261207-catalog-links" defer></script>
+  <link rel="stylesheet" href="{{prefix}}assets/css/header-refresh.css?v=20261210-mobile-menu">
+  <script src="{{prefix}}assets/js/branch-phones.js?v=20261210-header-polish" defer></script>
+  <script src="{{prefix}}assets/js/header.js?v=20261210-mobile-menu" defer></script>
   <link rel="stylesheet" href="{{prefix}}assets/css/footer.css?v=20261207-consistency">
   <link rel="stylesheet" href="{{prefix}}assets/css/layout.css?v=20261207-trails">
   <link rel="stylesheet" href="{{prefix}}assets/css/theme.css?v=20261207-consistency">
@@ -43,8 +44,8 @@
       <button class="header-menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="headerMenu" hidden><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></button>
       <nav class="header-nav" id="headerMenu" aria-label="Основная навигация">
         <div class="header-actions">
-          <a class="header-request-link site-action" href="{{prefix}}#request">Рассчитать стоимость</a>
           <a class="header-call" href="tel:+79895175699"><strong>8 (989) 517-56-99</strong><span>Связаться с нами</span></a>
+          <a class="header-request-link site-action" href="{{prefix}}#request">Рассчитать стоимость</a>
         </div>
         <div class="header-links">
           <details class="header-products">
