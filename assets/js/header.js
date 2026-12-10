@@ -21,8 +21,6 @@
   function setOpen(value, restoreFocus = false) {
     open = mobile.matches && value;
     if (!open && mobile.matches && products) products.open = false;
-    const officePicker = !open && menu.querySelector('.header-office-picker');
-    if (officePicker) officePicker.open = false;
     if (!open && restoreFocus) toggle.focus();
     toggle.setAttribute('aria-expanded', String(open));
     toggle.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
@@ -60,7 +58,7 @@
     if (open && !header.contains(event.target)) setOpen(false);
   });
   document.addEventListener('toggle', ({ target }) => {
-    if (target.open && target.classList?.contains('header-office-picker') && !menu.contains(target)) setOpen(false);
+    if (target.open && target.classList?.contains('header-office-picker')) setOpen(false);
   }, true);
   const resize = () => {
     if (products) products.open = false;
@@ -94,66 +92,53 @@
     } catch { return undefined; }
   }
 
-  const views = [];
-  function createPicker() {
-    const disclosure = document.createElement('details');
-    disclosure.className = 'header-office-picker';
-    const summary = document.createElement('summary');
-    const summaryCopy = document.createElement('span');
-    summaryCopy.className = 'header-office-copy';
-    const prompt = document.createElement('small');
-    prompt.textContent = 'Выбрать город';
-    const currentLabel = document.createElement('span');
-    currentLabel.className = 'header-office-current';
-    summaryCopy.append(prompt, currentLabel);
-    summary.append(summaryCopy);
-    const options = document.createElement('div');
-    options.className = 'header-office-options';
-    const buttons = offices.map(office => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      const name = document.createElement('span');
-      name.textContent = office.label;
-      const phone = document.createElement('small');
-      phone.textContent = office.phone.display;
-      button.append(name, phone);
-      button.addEventListener('click', () => {
-        showOffice(office);
-        summary.focus();
-        disclosure.open = false;
-        try { window.localStorage.setItem(storageKey, office.id); } catch {}
-      });
-      options.append(button);
-      return button;
-    });
-    disclosure.append(summary, options);
-    disclosure.addEventListener('keydown', event => {
-      if (event.key !== 'Escape' || !disclosure.open) return;
-      event.preventDefault();
-      event.stopPropagation();
-      disclosure.open = false;
-      summary.focus();
-    });
-    views.push({ disclosure, summary, currentLabel, buttons });
-    return disclosure;
-  }
-
   const picker = document.createElement('div');
   picker.className = 'header-office';
   mobileCall.before(picker);
-  picker.append(createPicker(), mobileCall);
-  const actions = document.querySelector('.site-header .header-actions');
-  if (actions) {
-    const menuPicker = createPicker();
-    menuPicker.classList.add('header-menu-office');
-    actions.prepend(menuPicker);
-  }
+
+  const disclosure = document.createElement('details');
+  disclosure.className = 'header-office-picker';
+  const summary = document.createElement('summary');
+  const summaryCopy = document.createElement('span');
+  summaryCopy.className = 'header-office-copy';
+  const prompt = document.createElement('small');
+  prompt.textContent = 'Выбрать город';
+  const currentLabel = document.createElement('span');
+  currentLabel.className = 'header-office-current';
+  summaryCopy.append(prompt, currentLabel);
+  summary.append(summaryCopy);
+  const options = document.createElement('div');
+  options.className = 'header-office-options';
+  const buttons = offices.map(office => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    const name = document.createElement('span');
+    name.textContent = office.label;
+    const phone = document.createElement('small');
+    phone.textContent = office.phone.display;
+    button.append(name, phone);
+    button.addEventListener('click', () => {
+      showOffice(office);
+      summary.focus();
+      disclosure.open = false;
+      try { window.localStorage.setItem(storageKey, office.id); } catch {}
+    });
+    options.append(button);
+    return button;
+  });
+  disclosure.append(summary, options);
+  disclosure.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !disclosure.open) return;
+    event.preventDefault();
+    event.stopPropagation();
+    disclosure.open = false;
+    summary.focus();
+  });
+  picker.append(disclosure, mobileCall);
 
   for (const type of ['pointerdown', 'focusin']) {
     document.addEventListener(type, event => {
-      for (const { disclosure } of views) {
-        if (disclosure.open && !disclosure.contains(event.target)) disclosure.open = false;
-      }
+      if (disclosure.open && !disclosure.contains(event.target)) disclosure.open = false;
     });
   }
 
@@ -170,14 +155,11 @@
   });
 
   function showOffice(office) {
-    for (const { disclosure, currentLabel, summary, buttons } of views) {
-      const compact = !disclosure.classList.contains('header-menu-office');
-      currentLabel.textContent = compact && office.id === 'rostov-aleksandrovka' ? 'Ростов · Победы' : office.label;
-      summary.setAttribute('aria-label', `Выбрать город или офис продаж. Сейчас выбран: ${office.label}`);
-      buttons.forEach((button, index) => {
-        button.setAttribute('aria-pressed', String(offices[index] === office));
-      });
-    }
+    currentLabel.textContent = office.id === 'rostov-aleksandrovka' ? 'Ростов · Победы' : office.label;
+    summary.setAttribute('aria-label', `Выбрать город или офис продаж. Сейчас выбран: ${office.label}`);
+    buttons.forEach((button, index) => {
+      button.setAttribute('aria-pressed', String(offices[index] === office));
+    });
     for (const { link, node, text, label, number } of phoneLinks) {
       link.href = `tel:${office.phone.number}`;
       if (node) node.data = text.replace(number, office.phone.display);

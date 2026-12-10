@@ -15,9 +15,12 @@ function buildPublic(output = path.join(root, '.data/public'), withAdmin = false
   const publicOnly = file => fs.statSync(file).isDirectory() || /\.html$/.test(file);
   for (const dir of pageDirs) copy(dir, publicOnly);
   copy('assets');
-  for (const file of ['index.html','robots.txt','sitemap.xml','.htaccess']) copy(file);
-  const home = path.join(output, 'index.html');
-  if (fs.existsSync(home)) fs.writeFileSync(home, renderHomeWorkPhotos(fs.readFileSync(home, 'utf8'), source));
+  for (const file of ['robots.txt','sitemap.xml','.htaccess']) copy(file);
+  const home = path.join(source, 'index.html');
+  if (fs.existsSync(home)) {
+    const html = renderHomeWorkPhotos(fs.readFileSync(home, 'utf8'), source);
+    fs.writeFileSync(path.join(output, 'index.html'), html);
+  }
   if (withAdmin) {
     copy('admin', file => fs.statSync(file).isDirectory() || (/\.(?:php|js|css)$/.test(file) || path.basename(file)==='.htaccess') && !file.endsWith('config.example.php'));
     copy('public.php');

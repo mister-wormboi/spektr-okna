@@ -23,8 +23,9 @@ function setup({ reduced = false, observer = true, saveData = false } = {}) {
   track.style = { setProperty: (key, value) => { track.props[key] = value; } };
   track.children = Array.from({ length: 16 }, (_, i) => {
     const link = element();
-    const image = { loading: 'lazy', decode: async () => { decodes++; peak = Math.max(peak, ++inFlight); await Promise.resolve(); inFlight--; } };
+    const image = { ...element(), loading: 'lazy', decode: async () => { decodes++; peak = Math.max(peak, ++inFlight); await Promise.resolve(); inFlight--; } };
     link.querySelector = () => image;
+    link.remove = () => { track.children = track.children.filter(item => item !== link); };
     link.getBoundingClientRect = () => ({ left: i * 116, width: 100 });
     link.offsetLeft = i * 116;
     link.cloneNode = () => Object.assign(element(), { offsetLeft: (i + 16) * 116 });
@@ -46,6 +47,18 @@ function setup({ reduced = false, observer = true, saveData = false } = {}) {
   return { track, marquee, document, media, button, decodes: () => decodes, peak: () => peak, intersect: visible => intersection?.([{ isIntersecting: visible }]) };
 }
 const settle = () => new Promise(resolve => setImmediate(resolve));
+
+test('a failed home photo leaves no broken card, including with reduced motion', async () => {
+  for (const reduced of [true, false]) {
+    const s = setup({ reduced });
+    const broken = s.track.children[1];
+    broken.querySelector().events.error();
+    s.intersect(true);
+    await settle();
+    assert.ok(!s.track.children.includes(broken));
+    assert.equal(s.decodes(), reduced ? 0 : 15);
+  }
+});
 
 test('both work strips keep moving on hover, retaining keyboard focus and visibility pauses', () => {
   const css = fs.readFileSync(path.join(__dirname, '../assets/css/solutions.css'), 'utf8');

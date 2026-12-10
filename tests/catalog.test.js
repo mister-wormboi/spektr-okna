@@ -3,30 +3,6 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const { selectCatalogItems } = require('../assets/js/catalog-render.js');
-const { selectSpektrProducts } = require('../assets/js/products-page.js');
-const products = [
-  { title: 'Окно под проём', group: 'Окна и балконные блоки', price: 4000 },
-  { title: 'Дверь', group: 'Двери', price: null },
-  { title: 'Ремонт', group: 'Ремонт окон', price: 700 },
-  { title: 'Другая дверь', group: 'Двери', price: null },
-];
-
-test('catalogue sorting keeps unknown prices last and preserves source order', () => {
-  for (const sort of ['asc', 'desc']) {
-    const selected = selectCatalogItems(products, { sort });
-    assert.deepEqual(selected.slice(2), [products[1], products[3]]);
-    assert.deepEqual(selected.slice(0, 2), sort === 'asc' ? [products[2], products[0]] : [products[0], products[2]]);
-  }
-  assert.deepEqual(selectCatalogItems(products), products);
-  assert.equal(products[0].price, 4000);
-});
-
-test('catalogue combines groups and normalizes Russian search', () => {
-  assert.equal(selectCatalogItems(products, { group: 'windows-doors' }).length, 3);
-  assert.deepEqual(selectCatalogItems(products, { query: ' ПРОЕМ ' }), [products[0]]);
-  assert.deepEqual(selectCatalogItems(products, { group: 'Двери', query: 'окно' }), []);
-});
 
 function home({observer=false,reduced=false}={}) {
   const observed=new Set();let intersect;

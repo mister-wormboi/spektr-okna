@@ -2,6 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { homeWorkPhotoDirectory, listHomeWorkPhotos } = require('./home-work-photos');
 const root = path.resolve(__dirname, '..');
 function walk(directory) {
   return fs.readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
@@ -13,12 +14,10 @@ function walk(directory) {
 const files = walk(root);
 const source = files.filter(file => !file.startsWith(path.join(root, 'docs') + path.sep) && /\.(?:html|css|js|json|tpl|py)$/.test(file))
   .map(file => fs.readFileSync(file, 'utf8')).join('\n');
-const dynamic = new Set();
+const dynamic = new Set(listHomeWorkPhotos(root).map(name => path.join(homeWorkPhotoDirectory, name)));
 const window = {};
-for (const file of ['assets/js/products-data.js', 'assets/js/catalog-data.js']) {
-  vm.runInNewContext(fs.readFileSync(path.join(root, file), 'utf8'), { window });
-}
-for (const item of [...window.SPEKTR_PRODUCTS, ...window.SPEKTR_CATALOG]) {
+vm.runInNewContext(fs.readFileSync(path.join(root, 'assets/js/products-data.js'), 'utf8'), { window });
+for (const item of window.SPEKTR_PRODUCTS) {
   for (const file of [item.image, item.catalogImage].filter(Boolean)) {
     dynamic.add(file);
     dynamic.add(file.replace('.webp', '-small.webp'));

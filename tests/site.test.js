@@ -53,7 +53,7 @@ test('footers omit the removed social networks, including the article template',
   }
 });
 
-test('CSS resources and catalogue images exist', () => {
+test('CSS resources exist and stylesheets have balanced blocks', () => {
   for (const file of all.filter(f => f.endsWith('.css'))) {
     const source = fs.readFileSync(file, 'utf8');
     for (const match of source.matchAll(/url\(\s*['"]?([^'"\s)]+)['"]?\s*\)/g)) checkLink(file, match[1]);
@@ -66,8 +66,6 @@ test('CSS resources and catalogue images exist', () => {
     }
     assert.equal(depth, 0, `Unbalanced CSS: ${file}`);
   }
-  const data = fs.readFileSync(path.join(root, 'assets/js/catalog-data.js'), 'utf8');
-  for (const match of data.matchAll(/image:\s*'([^']+)'/g)) checkLink(path.join(root, 'index.html'), match[1]);
 });
 
 test('header and footer styles have a single owner; type scale is loaded last', () => {
@@ -151,8 +149,6 @@ test('all pages declare responsive viewport; mobile assets and controls are link
   const reviewsSection = home.match(/<section class="reviews"[\s\S]*?<\/section>/)[0];
   assert.match(reviewsSection, /<a class="reviews-more" href="reviews\/">Все отзывы/);
   assert.match(home, /src="assets\/js\/card-strips.js" defer/);
-  const data = fs.readFileSync(path.join(root, 'assets/js/catalog-data.js'), 'utf8');
-  for (const match of data.matchAll(/image:\s*'([^']+)'/g)) checkLink(path.join(root, 'index.html'), match[1].replace('.webp', '-small.webp'));
   assert.match(home, /href="assets\/hero-curtains-poster.webp" fetchpriority="high"/);
   assert.doesNotMatch(home, /hero-mobile-window-poster\.webp/);
   const heroVideo = attrs(home.match(/<video\b[^>]*>/)[0]);

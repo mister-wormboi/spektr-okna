@@ -2,8 +2,11 @@ function selectSpektrProducts(products, { category = 'all', productIds = null, q
   const normalize = value => value.toLocaleLowerCase('ru-RU').replaceAll('ё', 'е').replaceAll('элекс','elex').replaceAll('провин','pro wins').trim();
   const words = normalize(query).split(/\s+/).filter(Boolean);
   const result = products.filter(product => {
+    if (category !== 'all' && product.category !== category) return false;
+    if (productIds && !productIds.includes(product.id)) return false;
+    if (!words.length) return true;
     const text = normalize([product.title,product.subtitle,product.description,...product.features].join(' '));
-    return (category === 'all' || product.category === category) && (!productIds || productIds.includes(product.id)) && words.every(word => text.includes(word));
+    return words.every(word => text.includes(word));
   });
   if (sort === 'az' || sort === 'za') result.sort((a,b) => (sort === 'az' ? 1 : -1)*a.title.localeCompare(b.title,'ru'));
   return result;
@@ -28,7 +31,13 @@ if (typeof document !== 'undefined') (() => {
   const collectionNav = document.querySelector('#catalogCollections');
   const priceGuide = document.querySelector('#catalogPriceGuide');
   const dialog = document.querySelector('#productDialog');
-  const headerLinks = Array.from(document.querySelectorAll('.header-products-links a'));
+  const headerLinks = Array.from(document.querySelectorAll('.header-products-links a'), link => ({
+    link,
+    category: new URL(link.href).searchParams.get('category') || 'all',
+  }));
+  const title = document.querySelector('#fullCatalogTitle');
+  const description = document.querySelector('#catalogDescription');
+  const count = document.querySelector('#catalogCount');
   const params = new URLSearchParams(window.location.search);
   let category = categories.some(item=>item.id===params.get('category')) ? params.get('category') : 'all';
   const requestedCollection = params.get('collection') === 'rehau' ? 'elex' : params.get('collection');
@@ -54,18 +63,16 @@ if (typeof document !== 'undefined') (() => {
   function render() {
     const selected=categories.find(item=>item.id===category);
     const selectedCollection=(subcategories[category] || []).find(item=>item.id===collection);
-    const title=document.querySelector('#fullCatalogTitle');
-    title.replaceChildren(document.createTextNode(task?.title || (selectedCollection ? collections.find(item=>item.id===collection).title : selected?.title || 'Каталог продукции')));
-    document.querySelector('#catalogDescription').textContent=task ? task.description : selectedCollection
-      ? collections.find(item=>item.id===collection).description
-      : selected?.caption || 'От готовых окон до остекления по индивидуальному проекту.';
+    const activeCollection = selectedCollection && collections.find(item => item.id === collection);
+    title.textContent = task?.title || activeCollection?.title || selected?.title || 'Каталог продукции';
+    description.textContent = task?.description || activeCollection?.description
+      || selected?.caption || 'От готовых окон до остекления по индивидуальному проекту.';
     document.querySelectorAll('[data-catalog-task]').forEach(link => {
       if (link.dataset.catalogTask === task?.id) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
     });
     nav.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.category===category)));
-    headerLinks.forEach(link => {
-      const linkedCategory = new URL(link.href).searchParams.get('category') || 'all';
+    headerLinks.forEach(({ link, category: linkedCategory }) => {
       if (linkedCategory === category) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     });
@@ -88,7 +95,7 @@ if (typeof document !== 'undefined') (() => {
     const shown=matches.slice(0,limit);
     grid.replaceChildren(...shown.map(product=>renderSpektrProductCard(product,{dialog:true})));
     if(!matches.length){const empty=el('div','product-empty');const clear=el('button','','Сбросить поиск');clear.type='button';clear.addEventListener('click',resetAll);empty.append(el('h3','','Ничего не найдено'),el('p','','Попробуйте другое название или выберите направление.'),clear);grid.append(empty);}
-    document.querySelector('#catalogCount').textContent=task ? `Подобрано вариантов: ${matches.length}. Показано: ${shown.length}.` : query ? `Найдено: ${matches.length}. Показано: ${shown.length}.` : '';
+    count.textContent=task ? `Подобрано вариантов: ${matches.length}. Показано: ${shown.length}.` : query ? `Найдено: ${matches.length}. Показано: ${shown.length}.` : '';
     more.hidden=limit>=matches.length;more.textContent='Показать ещё';
     reset.hidden=!task&&category==='all'&&!query&&sort.value==='default';
   }
@@ -97,7 +104,7 @@ if (typeof document !== 'undefined') (() => {
   sort.addEventListener('change',()=>{limit=9;render();});
   reset.addEventListener('click',resetAll);
   more.addEventListener('click',()=>{limit+=9;render();});
-  for (const link of headerLinks) {
+  for (const { link } of headerLinks) {
     link.addEventListener('click', event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       const target = new URL(link.href);
@@ -109,9 +116,9 @@ if (typeof document !== 'undefined') (() => {
   }
   grid.addEventListener('click',event=>{
     const direction=event.target.closest('[data-direction]');
-    if(direction){selectDirection(direction.dataset.direction);document.querySelector('#fullCatalogTitle').focus();return;}
+    if(direction){selectDirection(direction.dataset.direction);title.focus();return;}
     const group=event.target.closest('[data-collection]');
-    if(group){task=null;collection=group.dataset.collection;limit=9;render();document.querySelector('#fullCatalogTitle').focus();return;}
+    if(group){task=null;collection=group.dataset.collection;limit=9;render();title.focus();return;}
     const button=event.target.closest('[data-product]');if(!button)return;
     const product=products.find(item=>item.id===button.dataset.product);if(product)openProduct(product,button);
   });

@@ -20,9 +20,9 @@
   <link rel="stylesheet" href="{{prefix}}assets/css/night.css?v=20261207-consistency">
   <link rel="stylesheet" href="{{prefix}}assets/css/articles.css?v=20261024-cards">
   {{detail_css}}
-  <link rel="stylesheet" href="{{prefix}}assets/css/header-refresh.css?v=20261210-mobile-menu">
+  <link rel="stylesheet" href="{{prefix}}assets/css/header-refresh.css?v=20261210-tablet">
   <script src="{{prefix}}assets/js/branch-phones.js?v=20261210-header-polish" defer></script>
-  <script src="{{prefix}}assets/js/header.js?v=20261210-mobile-menu" defer></script>
+  <script src="{{prefix}}assets/js/header.js?v=20261210-tablet" defer></script>
   <link rel="stylesheet" href="{{prefix}}assets/css/footer.css?v=20261207-consistency">
   <link rel="stylesheet" href="{{prefix}}assets/css/layout.css?v=20261207-trails">
   <link rel="stylesheet" href="{{prefix}}assets/css/theme.css?v=20261207-consistency">

@@ -186,7 +186,7 @@ html[data-theme="light"] .site-header .header-logo img { content:url('../logo-li
 .theme-toggle .theme-sun { display: none; }
 html[data-theme="dark"] .theme-toggle .theme-sun { display: block; }
 html[data-theme="dark"] .theme-toggle .theme-moon { display: none; }
-.site-header .header-mobile-call, .header-menu-toggle, .header-menu-office { display: none; }
+.site-header .header-mobile-call, .header-menu-toggle { display: none; }
 
 @media (max-width: 1100px) {
   .site-header .header-inner { gap: 0 16px; grid-template-columns: 120px minmax(0, 1fr) 44px; padding-inline: 20px; }
@@ -298,10 +298,8 @@ html[data-theme="dark"] .theme-toggle .theme-moon { display: none; }
   .site-header.is-menu-open .header-inner { background: var(--surface); }
   .header-actions, .header-links { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
   .header-actions { gap: 12px; padding-bottom: 12px; }
-  .header-menu-office { display: block; }
-  .header-menu-office summary { min-height: 44px; justify-content: space-between; padding-inline: 0; }
-  .header-menu-office .header-office-options { position: static; max-height: none; box-shadow: none; }
   .site-header .header-actions .header-call { align-items: flex-start; }
+  .site-header .header-inner:has(> .header-office) .header-actions .header-call { display: none; }
   .header-products summary { display: flex; justify-content: space-between; }
   .header-products-links { padding-inline-start: 16px; border-inline-start: 1px solid var(--line); }
   .site-header .header-nav a:not(.site-action), .header-products summary { min-height: 44px; font-size: var(--font-size-body); white-space: normal; }
@@ -336,6 +334,12 @@ html[data-theme="dark"] .theme-toggle .theme-moon { display: none; }
     font-size: clamp(12px, 3.3vw, 15px);
   }
   .site-header .header-office .header-mobile-call::after { content: none; }
+}
+@media (min-width: 640px) and (max-width: 900px) {
+  html:has(.site-header .header-office) { --mobile-office-space: 0px; }
+  .site-header .header-office { display: flex; align-items: center; gap: 18px; width: auto; }
+  .site-header .header-office-picker summary { min-height: 44px; font-size: .875rem; }
+  .site-header .header-office .header-mobile-call { width: auto; min-height: 44px; font-size: 15px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .site-header { animation: none; }
