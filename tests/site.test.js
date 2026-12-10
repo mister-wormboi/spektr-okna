@@ -80,34 +80,42 @@ test('header and footer styles have a single owner; type scale is loaded last', 
 });
 
 test('real gallery photos reserve space and use unique lightweight previews', () => {
+  const { photos } = require('../content/project-photos.json');
   for (const page of ['index.html', 'solutions/index.html']) {
     const source = fs.readFileSync(path.join(root, page), 'utf8');
     const isHome = page === 'index.html';
     const rendered = isHome ? renderHomeWorkPhotos(source, root) : source;
     const gallery = rendered.match(/<div class="solutions-gallery-track">([\s\S]*?)<\/div>/)[1];
     const images = [...gallery.matchAll(/<img[^>]+src="[^"]*assets\/solutions\/[^>]+>/g)].map(m => attrs(m[0]));
-    const expected = isHome ? fs.readdirSync(path.join(root, 'assets/solutions/main'), { withFileTypes: true })
-      .filter(entry => entry.isFile() && !entry.name.startsWith('.') && /\.(webp|jpe?g|png|avif|gif)$/i.test(entry.name)).length : 35;
+    const expected = isHome ? Math.min(15, fs.readdirSync(path.join(root, 'assets/solutions/main'), { withFileTypes: true })
+      .filter(entry => entry.isFile() && !entry.name.startsWith('.') && /\.(webp|jpe?g|png|avif|gif)$/i.test(entry.name)).length) : photos.length;
     assert.equal(images.length, expected);
     assert.equal(new Set(images.map(image => image.src)).size, expected);
     for (const image of images) {
       assert.match(image.src, page === 'index.html' ? /\/solutions\/main\// : /\/solutions\/thumbs\//);
       if (!isHome || image.width) {
-        assert.equal(Number(image.width), 640);
+        if (isHome) assert.ok(Number(image.width) > 0);
+        else assert.equal(Number(image.width), 640);
         assert.ok(Number(image.height) > 0);
       }
       assert.equal(image.decoding, 'async');
     }
     assert.ok(images.filter(image => image.loading === 'lazy').length >= Math.min(15, expected));
     assert.doesNotMatch(source, /legacy-solutions/);
+    if (!isHome) {
+      for (const { category, full, thumb } of photos) {
+        assert.ok(source.includes(`data-filter="${category}"`), category);
+        assert.ok(images.some(image => image.src === '../' + thumb), thumb);
+        assert.ok(fs.existsSync(path.join(root, 'assets/solutions/main', path.basename(full))), full);
+      }
+    }
   }
   const css = fs.readFileSync(path.join(root, 'assets/css/solutions.css'), 'utf8');
   assert.match(css, /column-count: 3; column-gap: 24px/);
   assert.match(css, /\.solutions-page \.solutions-gallery-track img \{ width: 100%; height: auto;/);
-  const thumbs = all.filter(file => path.dirname(file) === path.join(root, 'assets/solutions/thumbs') && file.endsWith('.webp'));
-  const full = all.filter(file => path.dirname(file) === path.join(root, 'assets/solutions') && file.endsWith('.webp'));
+  const thumbs = photos.map(photo => path.join(root, photo.thumb));
+  const full = photos.map(photo => path.join(root, photo.full));
   const size = files => files.reduce((total, file) => total + fs.statSync(file).size, 0);
-  assert.equal(thumbs.length, 35);
   assert.ok(size(thumbs) < size(full) * .3);
 });
 

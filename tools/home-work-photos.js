@@ -3,6 +3,7 @@ const path = require('node:path');
 
 const directory = 'assets/solutions/main';
 const imageFile = /\.(?:webp|jpe?g|png|avif|gif)$/i;
+const limit = 15;
 const escape = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 
 function listHomeWorkPhotos(root) {
@@ -22,9 +23,11 @@ function renderHomeWorkPhotos(html, root) {
   return html.replace(/(<div class="solutions-gallery-track">)([\s\S]*?)(\n[ \t]*<\/div>)/, (_, start, original, end) => {
     const cards = [];
     for (const [card, name] of original.matchAll(/<a\b[^>]*><img src="assets\/solutions\/(?:main|thumbs)\/([^"?]+)[\s\S]*?<\/a>/g)) {
+      if (cards.length === limit) break;
       if (remaining.delete(encodedNames.get(name) || name)) cards.push(card.replace('assets/solutions/thumbs/', directory + '/'));
     }
     for (const name of remaining) {
+      if (cards.length === limit) break;
       const url = directory + '/' + encodeURIComponent(name);
       const label = path.parse(name).name.replace(/[-_]+/g, ' ').trim();
       cards.push(`<a href="solutions/"><img src="${url}" alt="${escape(label || 'Работа «Спектра»')}" loading="lazy" decoding="async"></a>`);

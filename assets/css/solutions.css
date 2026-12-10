@@ -1,4 +1,6 @@
 .solutions-back { display: inline-block; margin-bottom: 34px; color: var(--green); font-size: var(--font-size-body); text-underline-offset: 4px; }
+/* Loading more photos rebalances the columns and moves the sections below. */
+.solutions-page { overflow-anchor: none; }
 .solutions-gallery { padding: 48px 0 96px; background: var(--surface); }
 .solutions-gallery-heading { max-width: 720px; margin-bottom: 34px; }
 .solutions-gallery-heading h1 { margin: 14px 0 12px; font: 400 var(--font-size-title)/1.08 var(--serif); letter-spacing: -.04em; }
@@ -70,7 +72,6 @@
 .solutions-filters button { border: 1px solid var(--line); border-radius: 40px; background: transparent; color: var(--ink); padding: 11px 21px; font: inherit; cursor: pointer; }
 .solutions-filters button[aria-pressed="true"] { background: var(--green); color: var(--on-accent); border-color: var(--green); }
 .solutions-filters button:hover { border-color: var(--green); }
-.solutions-result { color: var(--muted); font-size: 13px; margin: 10px 0 24px; }
 .solutions-page .solutions-gallery-track a { overflow: hidden; border-radius: 12px; border: 1px solid var(--line); text-decoration: none; color: var(--ink); }
 .solutions-page .solutions-gallery-track a[hidden] { display: none; }
 .solutions-page .solutions-gallery-track img { transition: filter .3s ease; }

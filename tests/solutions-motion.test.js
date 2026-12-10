@@ -141,3 +141,39 @@ test('gallery reveal waits for intersection and releases revealed targets', () =
   assert.equal(watched.size, 0);
   assert.ok(links.every(link => !link.classList.contains('is-awaiting-reveal')));
 });
+
+test('work gallery shows 15 at a time and resets the limit when a filter changes', () => {
+  const links = Array.from({ length: 41 }, (_, index) => ({
+    dataset: { category: index < 19 ? 'Дом' : 'Монтаж' },
+    focus(options) { this.preventScroll = options?.preventScroll; },
+    scrollIntoView() { assert.fail('Loading photos must preserve the viewport'); },
+  }));
+  const filters = element(), pagination = element(), more = element();
+  const homeFilter = Object.assign(element(), { dataset: { filter: 'Дом' } });
+  filters.querySelectorAll = () => [homeFilter];
+  pagination.querySelector = () => more;
+  const nodes = {
+    '[data-solutions-gallery] .solutions-gallery-track': { querySelectorAll: () => links },
+    '.solutions-filters': filters,
+    '.solutions-gallery-pagination': pagination,
+  };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../assets/js/solutions-gallery.js'), 'utf8'), {
+    document: { querySelector: selector => nodes[selector], createElement: () => ({}) },
+    window: {}, matchMedia: () => ({ matches: true }),
+  });
+  const shown = () => links.filter(link => !link.hidden).length;
+  assert.equal(shown(), 15);
+  more.events.click();
+  assert.equal(shown(), 30);
+  assert.equal(links[15].preventScroll, true);
+  more.events.click();
+  assert.equal(shown(), 41);
+  assert.equal(links[30].preventScroll, true);
+  assert.equal(pagination.hidden, true);
+  filters.events.click({ target: { closest: () => homeFilter } });
+  assert.equal(shown(), 15);
+  assert.equal(pagination.hidden, false);
+  more.events.click();
+  assert.equal(shown(), 19);
+  assert.equal(pagination.hidden, true);
+});

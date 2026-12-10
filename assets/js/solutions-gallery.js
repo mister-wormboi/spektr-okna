@@ -2,26 +2,41 @@
   const track = document.querySelector('[data-solutions-gallery] .solutions-gallery-track');
   if (!track) return;
   const links = [...track.querySelectorAll('a')];
-  let visibleLinks = links;
+  const pageSize = 15;
+  let visibleLinks = [];
+  let category = 'Все';
+  let limit = pageSize;
   const filters = document.querySelector('.solutions-filters');
-  const result = document.querySelector('.solutions-result');
+  const pagination = document.querySelector('.solutions-gallery-pagination');
+  const more = pagination?.querySelector('button');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function renderPage() {
+    const matches = links.filter(link => category === 'Все' || link.dataset.category === category);
+    visibleLinks = matches.slice(0, limit);
+    const shown = new Set(visibleLinks);
+    for (const link of links) link.hidden = !shown.has(link);
+    if (pagination) pagination.hidden = visibleLinks.length >= matches.length;
+  }
+
   if (filters) {
     filters.hidden = false;
-    result.textContent = `Фотографий: ${links.length}`;
     filters.addEventListener('click', event => {
       const button = event.target.closest('button[data-filter]');
       if (!button) return;
-      const category = button.dataset.filter;
+      category = button.dataset.filter;
+      limit = pageSize;
       filters.querySelectorAll('button').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
-      links.forEach(link => {
-        link.hidden = category !== 'Все' && link.dataset.category !== category;
-        if (!link.hidden) link.classList.remove('is-awaiting-reveal');
-      });
-      visibleLinks = links.filter(link => !link.hidden);
-      result.textContent = `Фотографий: ${visibleLinks.length}`;
+      renderPage();
     });
   }
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  more?.addEventListener('click', () => {
+    const firstNew = visibleLinks.length;
+    limit += pageSize;
+    renderPage();
+    visibleLinks[firstNew]?.focus({ preventScroll: true });
+  });
+  renderPage();
   // Reveal once, only when the photo enters the viewport.
   if ('IntersectionObserver' in window && !motion.matches) {
     const reveal = new IntersectionObserver(entries => {

@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {spawnSync} = require('node:child_process');
 const {buildPublic} = require('./build-public');
+const {renderWorkGallery} = require('./render-work-gallery');
 const {plain, loadRecords} = require('./build-database');
 const root = path.resolve(__dirname, '..');
 const escape = v => String(v || '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
@@ -68,7 +69,6 @@ function publish(records, stateDirectory) {
     json('articles.json',{...JSON.parse(fs.readFileSync(path.join(source,'content/articles.json'))),articles});
     if (get('/contacts/')?.branches) json('branches.json',get('/contacts/').branches);
     if (get('/reviews/')?.reviews) json('reviews.json',get('/reviews/').reviews);
-    if (get('/solutions/')?.photos) json('project-photos.json',{photos:get('/solutions/').photos});
     const savedCatalog = get('/catalog/')?.catalog;
     if (savedCatalog) {
       const file=path.join(source,'assets/js/products-data.js');
@@ -76,6 +76,8 @@ function publish(records, stateDirectory) {
     }
     const seo=JSON.parse(fs.readFileSync(path.join(source,'content/seo.json')));
     const home = fs.readFileSync(path.join(source, 'index.html'), 'utf8');
+    const homeWorkTrack = /<div class="solutions-gallery-track">[\s\S]*?<\/div>/;
+    const featuredWorks = home.match(homeWorkTrack)?.[0];
     const headerNav = /<nav class="header-nav"[^>]*>[\s\S]*?<\/nav>/;
     const currentNavigation = home.match(headerNav)?.[0];
     const oldTagline = /<span class="header-tagline">[^<]+<\/span>\s*/;
@@ -175,6 +177,7 @@ function publish(records, stateDirectory) {
           (_, link, category) => `${link}?category=${category || 'windows'}#catalog-products"`);
       }
       if (row.path === '/') {
+        if (featuredWorks) html = html.replace(homeWorkTrack, () => featuredWorks);
         if (warrantyFact) {
           html = html.replace('<div><strong>По размерам проёма</strong><span>для квартиры, дома или бизнеса</span></div>', () => warrantyFact);
         }
@@ -201,12 +204,18 @@ function publish(records, stateDirectory) {
     }
     const seoResult=spawnSync(process.execPath,[path.join(source,'tools/build-seo.js')],{cwd:source,encoding:'utf8',timeout:60000});
     if(seoResult.status!==0)throw Error('Publication SEO validation failed');
-    // Render the complete work-photo collection from the edited structured data.
-    const photos=get('/solutions/')?.photos;
-    if(photos){
-      const file=path.join(source,'solutions/index.html');let html=fs.readFileSync(file,'utf8');
-      const old=[...html.matchAll(/<a\b[^>]*data-category="[^"]*"[\s\S]*?<\/a>/g)];
-      if(old.length){const cards=photos.map(p=>`<a data-category="${escape(p.category)}" href="../${escape(p.full)}" target="_blank" rel="noopener"><img src="../${escape(p.thumb)}" alt="${escape(p.alt)}" width="${Number(p.width)}" height="${Number(p.height)}" loading="lazy"><span class="solutions-photo-caption"><small>${escape(p.category)}</small><strong>${escape(p.title)}</strong><span aria-hidden="true">↗</span></span></a>`).join('');html=html.slice(0,old[0].index)+cards+html.slice(old.at(-1).index+old.at(-1)[0].length);fs.writeFileSync(file,html);}
+    const galleryFile = path.join(source, 'solutions/index.html');
+    if (fs.existsSync(galleryFile)) {
+      const { photos } = JSON.parse(fs.readFileSync(path.join(source, 'content/project-photos.json'), 'utf8'));
+      const byId = new Map(photos.map(photo => [photo.id, photo]));
+      for (const photo of get('/solutions/')?.photos || []) {
+        const filesExist = [photo.full, photo.thumb].every(file =>
+          typeof file === 'string' && file.startsWith('assets/') && !file.split('/').includes('..')
+          && fs.existsSync(path.join(source, file))
+        );
+        if (filesExist) byId.set(photo.id, photo);
+      }
+      fs.writeFileSync(galleryFile, renderWorkGallery(fs.readFileSync(galleryFile, 'utf8'), [...byId.values()]));
     }
     const oldBranches=JSON.parse(fs.readFileSync(path.join(root,'content/branches.json')));
     const newBranches=get('/contacts/')?.branches;

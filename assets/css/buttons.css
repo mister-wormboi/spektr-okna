@@ -33,3 +33,16 @@
   cursor: default;
 }
 .site-action:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
+
+:is(.show-more, .review-pagination) { display: flex; justify-content: center; margin-top: 28px; }
+:is(.show-more, .review-pagination)[hidden] { display: none; }
+:is(.show-more, .review-pagination) .primary-link {
+  justify-content: center;
+  padding: 18px 24px;
+  border: 1px solid transparent;
+  background: var(--green);
+  color: var(--on-accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+:is(.show-more, .review-pagination) .primary-link:hover { background: var(--green-dark); }

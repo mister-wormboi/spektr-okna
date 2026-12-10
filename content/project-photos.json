@@ -1,10 +1,140 @@
 {
   "photos": [
     {
+      "id": "259skmGn",
+      "category": "Монтаж",
+      "title": "Панорамный проём на этапе монтажа",
+      "alt": "Тёмная рама панорамного остекления в проёме на стройке",
+      "full": "assets/solutions/259skmGn.webp",
+      "thumb": "assets/solutions/thumbs/259skmGn.webp",
+      "width": 640,
+      "height": 853
+    },
+    {
+      "id": "B_m7hpMk",
+      "category": "Здания",
+      "title": "Остекление фасада кирпичного здания",
+      "alt": "Ряд окон и стеклянных входов на кирпичном фасаде",
+      "full": "assets/solutions/B_m7hpMk.webp",
+      "thumb": "assets/solutions/thumbs/B_m7hpMk.webp",
+      "width": 640,
+      "height": 853
+    },
+    {
+      "id": "XXXL",
+      "category": "Здания",
+      "title": "Остекление школы",
+      "alt": "Ряды окон на фасаде здания с цветными секциями",
+      "full": "assets/solutions/XXXL.webp",
+      "thumb": "assets/solutions/thumbs/XXXL.webp",
+      "width": 640,
+      "height": 360
+    },
+    {
+      "id": "dsfdsfsfsdf",
+      "category": "Здания",
+      "title": "Окна кирпичного здания",
+      "alt": "Ряды окон на фасаде многоэтажного кирпичного здания",
+      "full": "assets/solutions/dsfdsfsfsdf.webp",
+      "thumb": "assets/solutions/thumbs/dsfdsfsfsdf.webp",
+      "width": 640,
+      "height": 360
+    },
+    {
+      "id": "e",
+      "category": "Здания",
+      "title": "Остеклённый фасад здания",
+      "alt": "Фасад с большими стеклянными секциями за деревьями",
+      "full": "assets/solutions/e.webp",
+      "thumb": "assets/solutions/thumbs/e.webp",
+      "width": 640,
+      "height": 480
+    },
+    {
+      "id": "eeeee",
+      "category": "Дом",
+      "title": "Высокие окна кирпичного дома",
+      "alt": "Узкие высокие окна в тёмных рамах на углу кирпичного дома",
+      "full": "assets/solutions/eeeee.webp",
+      "thumb": "assets/solutions/thumbs/eeeee.webp",
+      "width": 640,
+      "height": 853
+    },
+    {
+      "id": "v2H4s8wN",
+      "category": "Здания",
+      "title": "Арочное окно и двери в зале",
+      "alt": "Арочное окно над стеклянными дверями в светлом зале",
+      "full": "assets/solutions/v2H4s8wN.webp",
+      "thumb": "assets/solutions/thumbs/v2H4s8wN.webp",
+      "width": 640,
+      "height": 853
+    },
+    {
+      "id": "arched-windows-brick-house",
+      "category": "Дом",
+      "alt": "Фасад кирпичного дома с тремя арочными окнами на втором этаже",
+      "title": "Арочные окна в кирпичном доме",
+      "full": "assets/solutions/arched-windows-brick-house.webp",
+      "thumb": "assets/solutions/thumbs/arched-windows-brick-house.webp",
+      "width": 640,
+      "height": 853
+    },
+    {
+      "id": "arched-window-interior",
+      "category": "Дом",
+      "alt": "Большое белое арочное окно в кирпичном проёме",
+      "title": "Арочное окно изнутри",
+      "full": "assets/solutions/arched-window-interior.webp",
+      "thumb": "assets/solutions/thumbs/arched-window-interior.webp",
+      "width": 640,
+      "height": 853
+    },
+    {
+      "id": "attic-arched-window",
+      "category": "Монтаж",
+      "alt": "Белое арочное окно между деревянными стропилами мансарды",
+      "title": "Арочное окно на мансарде",
+      "full": "assets/solutions/attic-arched-window.webp",
+      "thumb": "assets/solutions/thumbs/attic-arched-window.webp",
+      "width": 640,
+      "height": 853
+    },
+    {
+      "id": "attic-window-installation",
+      "category": "Монтаж",
+      "alt": "Арочное окно в торцевой стене мансарды на этапе строительства",
+      "title": "Остекление мансарды",
+      "full": "assets/solutions/attic-window-installation.webp",
+      "thumb": "assets/solutions/thumbs/attic-window-installation.webp",
+      "width": 640,
+      "height": 853
+    },
+    {
+      "id": "brick-building-window",
+      "category": "Здания",
+      "alt": "Большое белое окно с несколькими секциями на кирпичном фасаде",
+      "title": "Окно в кирпичном здании",
+      "full": "assets/solutions/brick-building-window.webp",
+      "thumb": "assets/solutions/thumbs/brick-building-window.webp",
+      "width": 640,
+      "height": 853
+    },
+    {
+      "id": "brick-building-glazing",
+      "category": "Здания",
+      "alt": "Ряд больших окон вдоль фасада кирпичного здания",
+      "title": "Остекление кирпичного здания",
+      "full": "assets/solutions/brick-building-glazing.webp",
+      "thumb": "assets/solutions/thumbs/brick-building-glazing.webp",
+      "width": 640,
+      "height": 853
+    },
+    {
       "id": "apartment-installation",
-      "title": "Монтаж окна в квартире",
       "category": "Монтаж",
       "alt": "Окно в проёме до отделки откосов",
+      "title": "Монтаж окна в квартире",
       "full": "assets/solutions/apartment-installation.webp",
       "thumb": "assets/solutions/thumbs/apartment-installation.webp",
       "width": 640,
@@ -12,9 +142,9 @@
     },
     {
       "id": "brick-house-windows",
-      "title": "Белые окна в кирпичном доме",
       "category": "Дом",
       "alt": "Окна с наружными откосами и отливами",
+      "title": "Белые окна в кирпичном доме",
       "full": "assets/solutions/brick-house-windows.webp",
       "thumb": "assets/solutions/thumbs/brick-house-windows.webp",
       "width": 640,
@@ -22,9 +152,9 @@
     },
     {
       "id": "panoramic-gable",
-      "title": "Панорамное остекление фасада",
       "category": "Дом",
       "alt": "Высокие окна с фигурной верхней частью",
+      "title": "Панорамное остекление фасада",
       "full": "assets/solutions/panoramic-gable.webp",
       "thumb": "assets/solutions/thumbs/panoramic-gable.webp",
       "width": 640,
@@ -32,9 +162,9 @@
     },
     {
       "id": "glass-entrance",
-      "title": "Стеклянная входная группа",
       "category": "Дом",
       "alt": "Дверь и боковые стеклянные секции в тёмном профиле",
+      "title": "Стеклянная входная группа",
       "full": "assets/solutions/glass-entrance.webp",
       "thumb": "assets/solutions/thumbs/glass-entrance.webp",
       "width": 640,
@@ -42,9 +172,9 @@
     },
     {
       "id": "graphite-window",
-      "title": "Тёмный профиль на кирпичном фасаде",
       "category": "Дом",
       "alt": "Окно и отлив в цвет фасадных деталей",
+      "title": "Тёмный профиль на кирпичном фасаде",
       "full": "assets/solutions/graphite-window.webp",
       "thumb": "assets/solutions/thumbs/graphite-window.webp",
       "width": 640,
@@ -52,9 +182,9 @@
     },
     {
       "id": "frame-house-window",
-      "title": "Окно в каркасной постройке",
       "category": "Монтаж",
       "alt": "Белое окно с москитной сеткой до отделки фасада",
+      "title": "Окно в каркасной постройке",
       "full": "assets/solutions/frame-house-window.webp",
       "thumb": "assets/solutions/thumbs/frame-house-window.webp",
       "width": 640,
@@ -62,9 +192,9 @@
     },
     {
       "id": "window-with-screen",
-      "title": "Окно с москитной сеткой",
       "category": "Дом",
       "alt": "Белое окно с сеткой на открывающейся створке",
+      "title": "Окно с москитной сеткой",
       "full": "assets/solutions/window-with-screen.webp",
       "thumb": "assets/solutions/thumbs/window-with-screen.webp",
       "width": 640,
@@ -72,9 +202,9 @@
     },
     {
       "id": "veranda-glazing",
-      "title": "Остекление веранды",
       "category": "Веранда",
       "alt": "Угловое остекление с дверью и непрозрачными нижними панелями",
+      "title": "Остекление веранды",
       "full": "assets/solutions/veranda-glazing.webp",
       "thumb": "assets/solutions/thumbs/veranda-glazing.webp",
       "width": 640,
@@ -82,9 +212,9 @@
     },
     {
       "id": "balcony-sill",
-      "title": "Остекление балкона и подоконник",
       "category": "Балкон",
       "alt": "Балконное остекление на этапе отделки",
+      "title": "Остекление балкона и подоконник",
       "full": "assets/solutions/balcony-sill.webp",
       "thumb": "assets/solutions/thumbs/balcony-sill.webp",
       "width": 640,
@@ -92,9 +222,9 @@
     },
     {
       "id": "roller-shutter-open",
-      "title": "Роллета в открытом положении",
       "category": "Роллеты",
       "alt": "Окно модульной постройки с поднятой роллетой",
+      "title": "Роллета в открытом положении",
       "full": "assets/solutions/roller-shutter-open.webp",
       "thumb": "assets/solutions/thumbs/roller-shutter-open.webp",
       "width": 640,
@@ -102,9 +232,9 @@
     },
     {
       "id": "roller-shutter-closed",
-      "title": "Роллета в закрытом положении",
       "category": "Роллеты",
       "alt": "Оконный проём с опущенной защитной роллетой",
+      "title": "Роллета в закрытом положении",
       "full": "assets/solutions/roller-shutter-closed.webp",
       "thumb": "assets/solutions/thumbs/roller-shutter-closed.webp",
       "width": 640,
@@ -112,13 +242,173 @@
     },
     {
       "id": "modular-building-shutter",
-      "title": "Роллета на модульной постройке",
       "category": "Роллеты",
       "alt": "Закрытая роллета рядом со входом в постройку",
+      "title": "Роллета на модульной постройке",
       "full": "assets/solutions/modular-building-shutter.webp",
       "thumb": "assets/solutions/thumbs/modular-building-shutter.webp",
       "width": 640,
       "height": 400
+    },
+    {
+      "id": "work-20261008-26",
+      "category": "Балкон",
+      "title": "Остекление лоджии",
+      "alt": "Ряд белых рам на остеклённой лоджии",
+      "full": "assets/solutions/work-20261008-26.webp",
+      "thumb": "assets/solutions/thumbs/work-20261008-26.webp",
+      "width": 640,
+      "height": 854
+    },
+    {
+      "id": "work-20261008-28",
+      "category": "Здания",
+      "title": "Большое окно в зале",
+      "alt": "Многостворчатое окно в помещении с синими стенами",
+      "full": "assets/solutions/work-20261008-28.webp",
+      "thumb": "assets/solutions/thumbs/work-20261008-28.webp",
+      "width": 640,
+      "height": 854
+    },
+    {
+      "id": "work-20261008-29",
+      "category": "Балкон",
+      "title": "Широкое остекление лоджии",
+      "alt": "Ряд высоких окон вдоль лоджии",
+      "full": "assets/solutions/work-20261008-29.webp",
+      "thumb": "assets/solutions/thumbs/work-20261008-29.webp",
+      "width": 640,
+      "height": 854
+    },
+    {
+      "id": "work-20261008-30",
+      "category": "Здания",
+      "title": "Панорамное окно у лестницы",
+      "alt": "Высокое остекление рядом с перилами лестницы",
+      "full": "assets/solutions/work-20261008-30.webp",
+      "thumb": "assets/solutions/thumbs/work-20261008-30.webp",
+      "width": 640,
+      "height": 854
+    },
+    {
+      "id": "work-20261008-31",
+      "category": "Монтаж",
+      "title": "Окно перед отделкой откосов",
+      "alt": "Белое окно с видом на деревья в проёме без отделки",
+      "full": "assets/solutions/work-20261008-31.webp",
+      "thumb": "assets/solutions/thumbs/work-20261008-31.webp",
+      "width": 640,
+      "height": 854
+    },
+    {
+      "id": "work-20261008-32",
+      "category": "Здания",
+      "title": "Остекление лестничного пролёта",
+      "alt": "Большие стеклянные секции вдоль лестницы",
+      "full": "assets/solutions/work-20261008-32.webp",
+      "thumb": "assets/solutions/thumbs/work-20261008-32.webp",
+      "width": 640,
+      "height": 854
+    },
+    {
+      "id": "work-20261008-34",
+      "category": "Дом",
+      "title": "Высокие окна в кирпичном доме",
+      "alt": "Тёмные рамы на фасаде дома с мансардой",
+      "full": "assets/solutions/work-20261008-34.webp",
+      "thumb": "assets/solutions/thumbs/work-20261008-34.webp",
+      "width": 640,
+      "height": 854
+    },
+    {
+      "id": "work-20261008-36",
+      "category": "Роллеты",
+      "title": "Рольставня на окне дома",
+      "alt": "Коричневая рольставня над окном кирпичного дома",
+      "full": "assets/solutions/work-20261008-36.webp",
+      "thumb": "assets/solutions/thumbs/work-20261008-36.webp",
+      "width": 640,
+      "height": 854
+    },
+    {
+      "id": "work-20261008-37",
+      "category": "Веранда",
+      "title": "Остекление пристройки",
+      "alt": "Ряд стеклянных секций в белых рамах вдоль пристройки",
+      "full": "assets/solutions/work-20261008-37.webp",
+      "thumb": "assets/solutions/thumbs/work-20261008-37.webp",
+      "width": 640,
+      "height": 1423
+    },
+    {
+      "id": "work-20261008-38",
+      "category": "Веранда",
+      "title": "Белая остеклённая пристройка",
+      "alt": "Пристройка с белыми рамами и стеклянными секциями",
+      "full": "assets/solutions/work-20261008-38.webp",
+      "thumb": "assets/solutions/thumbs/work-20261008-38.webp",
+      "width": 640,
+      "height": 1423
+    },
+    {
+      "id": "work-20261008-40",
+      "category": "Монтаж",
+      "title": "Окно в проёме до отделки",
+      "alt": "Белая рама в кирпичной стене внутри строящегося дома",
+      "full": "assets/solutions/work-20261008-40.webp",
+      "thumb": "assets/solutions/thumbs/work-20261008-40.webp",
+      "width": 640,
+      "height": 854
+    },
+    {
+      "id": "work-20261008-42",
+      "category": "Балкон",
+      "title": "Панорамное остекление лоджии",
+      "alt": "Высокие окна вдоль лоджии с видом на город",
+      "full": "assets/solutions/work-20261008-42.webp",
+      "thumb": "assets/solutions/thumbs/work-20261008-42.webp",
+      "width": 640,
+      "height": 854
+    },
+    {
+      "id": "photo_2026-10-07_20-08-18",
+      "category": "Веранда",
+      "title": "Стеклянный выход на террасу",
+      "alt": "Стеклянная дверь в тёмной раме под навесом террасы",
+      "full": "assets/solutions/photo_2026-10-07_20-08-18.webp",
+      "thumb": "assets/solutions/thumbs/photo_2026-10-07_20-08-18.webp",
+      "width": 640,
+      "height": 854
+    },
+    {
+      "id": "photo_2026-10-07_20-08-53",
+      "category": "Балкон",
+      "title": "Балконный блок изнутри",
+      "alt": "Окно и балконная дверь в белой раме",
+      "full": "assets/solutions/photo_2026-10-07_20-08-53.webp",
+      "thumb": "assets/solutions/thumbs/photo_2026-10-07_20-08-53.webp",
+      "width": 640,
+      "height": 1423
+    },
+    {
+      "id": "photo_2026-10-07_20-09-03",
+      "category": "Дом",
+      "title": "Белые окна на кирпичном фасаде",
+      "alt": "Белые рамы на стене кирпичного дома, вид сбоку",
+      "full": "assets/solutions/photo_2026-10-07_20-09-03.webp",
+      "thumb": "assets/solutions/thumbs/photo_2026-10-07_20-09-03.webp",
+      "width": 640,
+      "height": 1423
+    },
+    {
+      "id": "photo_2026-10-07_20-09-14",
+      "category": "Дом",
+      "title": "Окна в кирпичном доме",
+      "alt": "Несколько белых окон на фасаде одноэтажного дома",
+      "full": "assets/solutions/photo_2026-10-07_20-09-14.webp",
+      "thumb": "assets/solutions/thumbs/photo_2026-10-07_20-09-14.webp",
+      "width": 640,
+      "height": 854
     }
   ]
 }
