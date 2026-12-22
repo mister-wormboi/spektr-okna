@@ -76,8 +76,11 @@ def run():
                 extra = headers or {}
                 data = None
                 if payload is not None:
-                    data = json.dumps(payload, ensure_ascii=False).encode('utf-8')
-                    extra = {**extra, 'Content-Type': 'application/json'}
+                    if isinstance(payload, bytes):
+                        data = payload
+                    else:
+                        data = json.dumps(payload, ensure_ascii=False).encode('utf-8')
+                        extra = {**extra, 'Content-Type': 'application/json'}
                     if token:
                         extra['X-CSRF-Token'] = csrf_token
                 request = urllib.request.Request(base + route, data=data, headers=extra)
@@ -138,14 +141,46 @@ def run():
             if video:
                 status, chunk = http('/assets/' + video.name, headers={'Range':'bytes=0-15'})
                 assert status == 206 and len(chunk) == 16
+            image = (ROOT / 'assets/solutions/thumbs/XXXL.webp').read_bytes()
+            boundary = 'spektr-integration-image'
+            upload = (
+                f'--{boundary}\r\nContent-Disposition: form-data; name="image"; filename="work.webp"\r\n'
+                'Content-Type: image/webp\r\n\r\n'
+            ).encode() + image + f'\r\n--{boundary}--\r\n'.encode()
+            status, uploaded = http('/admin/api.php?action=upload_image', upload, headers={
+                'Content-Type': f'multipart/form-data; boundary={boundary}',
+            })
+            assert status == 201, uploaded
+            media = uploaded['image']
+            assert http('/' + media['path'])[0] == 404
+
+            def append_record(section, key, item, group=None):
+                pages = api('pages', suffix='&section=' + section)[1]['pages']
+                page_id = next(page['id'] for page in pages if page['path'] == '/' + section + '/')
+                saved_page = api('page', suffix=f'&section={section}&id={page_id}')[1]['page']
+                collection = saved_page['content'][group] if group else saved_page['content']
+                collection[key].append(item)
+                status, result = api('save', {'section':section, 'id':page_id, 'version':saved_page['version'], 'page':saved_page})
+                assert status == 200, result
+
+            append_record('solutions', 'photos', {'id':'new-http-work', 'title':'HTTP Work', 'category':'Дом',
+                'alt':'Test image', 'full':media['path'], 'thumb':media['path'], 'width':media['width'], 'height':media['height']})
+            append_record('catalog', 'products', {'id':'new-http-product', 'title':'HTTP Product', 'category':'windows',
+                'windowCollection':'ready', 'catalogImage':media['path'], 'features':[]}, group='catalog')
+            append_record('reviews', 'reviews', {'author':'HTTP Reviewer', 'text':'Test review', 'rating':5,
+                'source':'direct', 'topics':'', 'published':'2026-01-15', 'showOnReviews':True}, group='reviews')
             status, publication = api('publish', {})
             assert status == 200, publication
             assert publication['pages'] > 20
             assert http('/about/')[0] == 200
+            assert http('/' + media['path']) == (200, image)
+            assert b'HTTP Work' in http('/solutions/')[1]
+            assert b'HTTP Product' in http('/assets/js/products-data.js')[1]
+            assert b'HTTP Reviewer' in http('/reviews/')[1]
             assert http('/content/articles.json')[0] == 404
             assert api('logout', {})[0] == 200
             assert api('sections')[0] == 401
-            print('OK: login, CSRF, CRUD, duplicate paths, stale edits, private files, video ranges, publication and logout.')
+            print('OK: login, CSRF, CRUD, image upload, new records, publication, private files, video ranges and logout.')
         finally:
             if process:
                 process.terminate()

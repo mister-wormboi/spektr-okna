@@ -19,6 +19,12 @@ try {
     $method = $_SERVER['REQUEST_METHOD'];
     if (!in_array($method, ['GET', 'POST'], true)) { header('Allow: GET, POST'); respond(405, ['error' => 'Метод не поддерживается.']); }
     if ($method === 'GET' && ($_GET['action'] ?? '') === 'session') respond(200, ['admin' => current_admin(), 'csrf' => $_SESSION['csrf']]);
+    if ($method === 'POST' && ($_GET['action'] ?? '') === 'upload_image') {
+        if (!current_admin()) respond(401, ['error' => 'Войдите в админку.']);
+        csrf();
+        require __DIR__ . '/lib/upload.php';
+        respond(201, ['image' => upload_record_image($_FILES['image'] ?? [])]);
+    }
     $input = $method === 'POST' ? body() : [];
     $action = $method === 'POST' ? ($input['action'] ?? '') : ($_GET['action'] ?? '');
     if ($method === 'POST') csrf();

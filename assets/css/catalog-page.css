@@ -67,6 +67,7 @@ html:has(.product-dialog[open]) { overflow:hidden; }
 .product-dialog-close button { width:48px; height:48px; margin:12px; font:400 var(--font-size-title)/1 sans-serif; background:var(--paper); color:var(--ink); border:1px solid var(--line); cursor:pointer; }
 .product-dialog-body { padding:32px; }
 .product-dialog-photo { display:block; width:100%; height:260px; background:var(--paper); object-fit:contain; }
+.product-dialog-photo[hidden] { display:none; }
 .product-dialog h2 { margin:20px 0; }
 #productDialogDescription { color:var(--muted); line-height:1.7; }
 #productDialogFeatures { display:grid; gap:12px; margin:24px 0; padding-left:20px; line-height:1.6; }

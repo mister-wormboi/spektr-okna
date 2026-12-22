@@ -17,9 +17,11 @@ $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
 $types = ['html' => 'text/html', 'xml' => 'application/xml', 'txt' => 'text/plain', 'js' => 'text/javascript'];
 $images = ['webp' => 'image/webp', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'avif' => 'image/avif', 'gif' => 'image/gif'];
 $isHomePhoto = dirname($route) === '/assets/solutions/main';
-$type = $isHomePhoto ? ($images[$ext] ?? null) : ($types[$ext] ?? null);
+$isUploadedPhoto = preg_match('~^/assets/uploads/[a-f0-9]{32}\.(jpg|png|webp)$~D', $route);
+$isImage = $isHomePhoto || $isUploadedPhoto;
+$type = $isImage ? ($images[$ext] ?? null) : ($types[$ext] ?? null);
 if (!$type) { http_response_code(404); exit; }
-header('Content-Type: ' . $type . ($isHomePhoto ? '' : '; charset=utf-8'));
+header('Content-Type: ' . $type . ($isImage ? '' : '; charset=utf-8'));
 header('Cache-Control: no-cache');
 header('X-Content-Type-Options: nosniff');
 if ($_SERVER['REQUEST_METHOD'] !== 'HEAD') readfile($file);

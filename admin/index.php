@@ -15,8 +15,8 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-sr
   <title>Управление сайтом — Спектр</title>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/css/fonts.css?v=20261204-inter">
-  <link rel="stylesheet" href="admin.css?v=20261204-inter">
-  <script src="admin.js" defer></script>
+  <link rel="stylesheet" href="admin.css?v=records">
+  <script src="admin.js?v=records" defer></script>
 </head>
 <body>
   <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>

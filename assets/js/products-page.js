@@ -124,7 +124,11 @@ if (typeof document !== 'undefined') (() => {
   });
   function openProduct(product,button) {
     opener=button;
-    const photo=document.querySelector('#productDialogPhoto');photo.src='../'+product.catalogImage;photo.alt=product.title+' — визуализация в обстановке';
+    const photo=document.querySelector('#productDialogPhoto');
+    photo.hidden = !product.catalogImage;
+    if (product.catalogImage) photo.src='../'+product.catalogImage;
+    else photo.removeAttribute('src');
+    photo.alt=product.title+' — визуализация в обстановке';
     document.querySelector('#productDialogTitle').textContent=product.title;
     document.querySelector('#productDialogDescription').textContent=product.description;
     document.querySelector('#productDialogFeatures').replaceChildren(...product.features.map(text=>el('li','',text)));

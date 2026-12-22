@@ -4,6 +4,7 @@ const path = require('node:path');
 const {spawnSync} = require('node:child_process');
 const {buildPublic} = require('./build-public');
 const {renderWorkGallery} = require('./render-work-gallery');
+const {legacyRedirectsForRelease} = require('./legacy-redirects');
 const {plain, loadRecords} = require('./build-database');
 const root = path.resolve(__dirname, '..');
 const escape = v => String(v || '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
@@ -49,6 +50,33 @@ function updateSavedCatalog(catalog) {
   };
 }
 
+function includeNewWindowProducts(catalog) {
+  const assignments = new Map((catalog.products || [])
+    .filter(product => product.windowCollection)
+    .map(product => [product.id, product.category === 'windows' ? product.windowCollection : null]));
+  if (!assignments.size) return;
+  for (const collections of [catalog.window_collections, catalog.product_subcategories?.windows]) {
+    for (const collection of collections || []) {
+      const additions = [...assignments].filter(([, id]) => id === collection.id).map(([id]) => id);
+      collection.products = [...(collection.products || []).filter(id => !assignments.has(id)), ...additions];
+    }
+  }
+}
+
+function copyRecordImages(source, state, products, photos) {
+  const images = new Set([
+    ...products.map(product => product.catalogImage),
+    ...photos.flatMap(photo => [photo.full, photo.thumb]),
+  ]);
+  for (const image of images) {
+    if (!image?.startsWith('assets/uploads/')) continue;
+    if (!/^assets\/uploads\/[a-f0-9]{32}\.(jpg|png|webp)$/.test(image)) throw Error('Invalid uploaded image path');
+    const target = path.join(source, image);
+    fs.mkdirSync(path.dirname(target), {recursive:true});
+    fs.copyFileSync(path.join(state, 'uploads', path.basename(image)), target);
+  }
+}
+
 function publish(records, stateDirectory) {
   if (!Array.isArray(records) || !records.length) throw Error('Empty publication snapshot');
   const state = path.resolve(stateDirectory);
@@ -60,7 +88,7 @@ function publish(records, stateDirectory) {
   try {
     fs.cpSync(root, source, {recursive:true, filter:file => {
       const first = path.relative(root,file).split(path.sep)[0];
-      return !first || !first.startsWith('.') && !['dist','node_modules','tests','docs','database','admin','AGENTS.md'].includes(first);
+      return !first || first === '.htaccess' || !first.startsWith('.') && !['dist','node_modules','tests','docs','database','admin','AGENTS.md'].includes(first);
     }});
     const published = records.filter(row => row.is_published !== false && row.is_published !== 0);
     const get = route => published.find(row => row.path === route)?.content;
@@ -68,11 +96,23 @@ function publish(records, stateDirectory) {
     const articles = published.filter(row => row.content?.article).map(row=>row.content.article);
     json('articles.json',{...JSON.parse(fs.readFileSync(path.join(source,'content/articles.json'))),articles});
     if (get('/contacts/')?.branches) json('branches.json',get('/contacts/').branches);
-    if (get('/reviews/')?.reviews) json('reviews.json',get('/reviews/').reviews);
+    const savedReviews = get('/reviews/')?.reviews;
+    if (savedReviews) {
+      const availableAuthors = new Set(savedReviews.reviews.map(review => review.author));
+      const data = {...savedReviews};
+      for (const key of ['displayed_authors','review_page_authors']) {
+        if (data[key]) data[key] = data[key].filter(author => availableAuthors.has(author));
+      }
+      json('reviews.json',data);
+    }
     const savedCatalog = get('/catalog/')?.catalog;
+    const savedPhotos = get('/solutions/')?.photos || [];
+    copyRecordImages(source, state, savedCatalog?.products || [], savedPhotos);
     if (savedCatalog) {
       const file=path.join(source,'assets/js/products-data.js');
-      fs.appendFileSync(file,'\n'+Object.entries(updateSavedCatalog(savedCatalog)).map(([key,value]) => `window[${JSON.stringify('SPEKTR_'+key.toUpperCase())}]=${JSON.stringify(value).replaceAll('<','\\u003c')};`).join('\n'));
+      const catalog = structuredClone(updateSavedCatalog(savedCatalog));
+      includeNewWindowProducts(catalog);
+      fs.appendFileSync(file,'\n'+Object.entries(catalog).map(([key,value]) => `window[${JSON.stringify('SPEKTR_'+key.toUpperCase())}]=${JSON.stringify(value).replaceAll('<','\\u003c')};`).join('\n'));
     }
     const seo=JSON.parse(fs.readFileSync(path.join(source,'content/seo.json')));
     const home = fs.readFileSync(path.join(source, 'index.html'), 'utf8');
@@ -208,12 +248,13 @@ function publish(records, stateDirectory) {
     if (fs.existsSync(galleryFile)) {
       const { photos } = JSON.parse(fs.readFileSync(path.join(source, 'content/project-photos.json'), 'utf8'));
       const byId = new Map(photos.map(photo => [photo.id, photo]));
-      for (const photo of get('/solutions/')?.photos || []) {
+      for (const photo of savedPhotos) {
         const filesExist = [photo.full, photo.thumb].every(file =>
           typeof file === 'string' && file.startsWith('assets/') && !file.split('/').includes('..')
           && fs.existsSync(path.join(source, file))
         );
         if (filesExist) byId.set(photo.id, photo);
+        else if (photo.id?.startsWith('new-')) throw Error(`Missing photo files for ${photo.id}`);
       }
       fs.writeFileSync(galleryFile, renderWorkGallery(fs.readFileSync(galleryFile, 'utf8'), [...byId.values()]));
     }
@@ -238,7 +279,19 @@ function publish(records, stateDirectory) {
     buildPublic(web,false,source);
     fs.rmSync(source,{recursive:true,force:true});
     const pointer=path.join(state,'current.json');
-    fs.writeFileSync(pointer+'.tmp',JSON.stringify({release:path.basename(release),publishedAt:new Date().toISOString(),paths:[...paths],redirects:Object.fromEntries(articles.filter(a=>a.legacy_slug).flatMap(a=>[[`/articles/${a.legacy_slug}/`,`/articles/${a.slug}/`],[`/articles/${a.legacy_slug}`,`/articles/${a.slug}/`]]))}));
+    const articleRedirects = articles
+      .filter(article => article.legacy_slug)
+      .flatMap(article => {
+        const from = `/articles/${article.legacy_slug}`;
+        const to = `/articles/${article.slug}/`;
+        return [[from, to], [from + '/', to]];
+      });
+    fs.writeFileSync(pointer + '.tmp', JSON.stringify({
+      release: path.basename(release),
+      publishedAt: new Date().toISOString(),
+      paths: [...paths],
+      redirects: Object.fromEntries([...articleRedirects, ...legacyRedirectsForRelease(paths)]),
+    }));
     fs.renameSync(pointer+'.tmp',pointer);
     return {pages:paths.size,release:path.basename(release)};
   } catch(error) {fs.rmSync(release,{recursive:true,force:true});throw error;}

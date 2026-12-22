@@ -120,7 +120,7 @@ p{line-height:1.65}
 .small-button{flex-shrink:0;border:1px solid var(--line);background:white;border-radius:4px;padding:7px 10px;color:var(--muted);font-size:11px}
 .small-button:hover{background:#eff3e9;color:var(--ink)}
 .array-remove{color:#ab736c;padding:10px}
-.collection-add{width:100%;border-style:dashed;margin-top:12px;color:var(--green);background:#fafcf7}
+.record-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .record-delete{margin-top:19px;padding-top:13px;border-top:1px solid #edf0e8;text-align:right}
 .record-delete button{font-size:11px;color:var(--red)}
 .blank-collection{padding:35px 20px;background:#f7f9f3;text-align:center;color:var(--muted);font-size:12px;border-radius:6px}

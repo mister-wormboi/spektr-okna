@@ -12,6 +12,24 @@ test('legacy article redirects are direct 301s and no external review rating is 
  for(const row of require('../tools/build-database').loadRecords())assert.doesNotMatch(row.content.main_html || '',/aggregateRating/);
  assert.doesNotMatch(read('tools/build-seo.js'),/aggregateRating/);
 });
+test('old site URLs redirect directly to existing pages and stay out of the sitemap', t => {
+ const { buildPublic } = require('../tools/build-public');
+ const redirects = require('../content/legacy-redirects.json');
+ const output = fs.mkdtempSync(path.join(os.tmpdir(), 'spektr-redirects-check-'));
+ t.after(() => fs.rmSync(output, { recursive: true, force: true }));
+ buildPublic(output);
+ const config = read(path.join(output, '.htaccess'));
+ const sitemap = read(path.join(output, 'sitemap.xml'));
+ assert.equal(config, read('.htaccess'));
+ for (const [from, to] of Object.entries(redirects)) {
+  const target = new URL(to, 'https://spektr-okna.ru');
+  assert.notEqual(from, target.pathname);
+  assert.equal(redirects[target.pathname], undefined);
+  assert.ok(fs.existsSync(path.join(output, target.pathname, 'index.html')), to);
+  assert.ok(config.includes(`RewriteRule ^${from.slice(1, -1)}/?$ ${to} [R=301,END,NE,QSD]`));
+  assert.ok(!sitemap.includes(`https://spektr-okna.ru${from}</loc>`));
+ }
+});
 test('local configuration/logs are ignored but the environment example remains versioned',()=>{
  for(const file of ['.data/admin-config.php','.env','.env.production','server.log'])assert.equal(spawnSync('git',['check-ignore','-q',file]).status,0,file);
  assert.equal(spawnSync('git',['check-ignore','-q','.env.example']).status,1);
@@ -30,6 +48,14 @@ test('publication renders edited collections and a failed build preserves the cu
  const article=records.find(r=>r.content.article);article.content.article.description='Проверка редактирования статьи';
  const catalog=records.find(r=>r.path==='/catalog/');catalog.content.catalog.products[0].title='Товар после изменения в админке';
  const savedCatalog=catalog.content.catalog;
+ const uploaded = 'a'.repeat(32) + '.webp';
+ const imagePath = 'assets/uploads/' + uploaded;
+ fs.mkdirSync(path.join(state,'uploads'));
+ fs.copyFileSync('assets/solutions/thumbs/XXXL.webp',path.join(state,'uploads',uploaded));
+ const {newItem} = require('../admin/admin.js');
+ savedCatalog.products.push({...newItem('products'),id:'new-test-window',title:'Добавленное окно',windowCollection:'pro',catalogImage:imagePath});
+ const reviews=records.find(r=>r.path==='/reviews/');
+ reviews.content.reviews.reviews.push({...newItem('reviews'),author:'Добавленный клиент',text:'Отзыв из админки',published:'2026-01-15'});
  const legacyProduct=savedCatalog.products.find(product=>product.id==='elex70');
  savedCatalog.products=savedCatalog.products.filter(product=>!product.id.startsWith('elex'));
  savedCatalog.products.push({...legacyProduct,id:'intelio',title:'Окна ПВХ REHAU Intelio'});
@@ -37,6 +63,7 @@ test('publication renders edited collections and a failed build preserves the cu
  const contacts=records.find(r=>r.path==='/contacts/');
  contacts.content.branches.find(branch=>branch.id==='rostov-zorge').phones[0]={number:'+79890000001',display:'8 (989) 000-00-01'};
  const photos=records.find(r=>r.path==='/solutions/');photos.content.photos[0].title='Фотография после изменения в админке';
+ photos.content.photos.push({...newItem('photos'),title:'Добавленная работа',full:imagePath,thumb:imagePath});
  const result=publish(records,state);const web=path.join(state,result.release,'public');
  const publishedTrack=fs.readFileSync(path.join(web,'index.html'),'utf8').match(/<div class="solutions-gallery-track">[\s\S]*?<\/div>/)[0];
  assert.doesNotMatch(publishedTrack, /src="assets\/solutions\/thumbs\//);
@@ -45,9 +72,20 @@ test('publication renders edited collections and a failed build preserves the cu
  const catalogScript=fs.readFileSync(path.join(web,'assets/js/products-data.js'),'utf8');
  assert.match(catalogScript,/Товар после изменения в админке/);
  assert.doesNotMatch(catalogScript,/REHAU|Intelio/);
+ const catalogWindow = {};
+ require('node:vm').runInNewContext(catalogScript,{window:catalogWindow,Intl});
+ assert.equal(catalogWindow.SPEKTR_PRODUCTS.find(product=>product.id==='new-test-window').catalogImage,imagePath);
+ assert.ok(catalogWindow.SPEKTR_PRODUCT_SUBCATEGORIES.windows.find(collection=>collection.id==='pro').products.includes('new-test-window'));
  assert.match(fs.readFileSync(path.join(web,'assets/js/branch-phones.js'),'utf8'),/"id":"rostov-zorge"[^}]*"number":"\+79890000001"/);
  assert.match(fs.readFileSync(path.join(web,'solutions/index.html'),'utf8'),/Фотография после изменения в админке/);
+ assert.match(read(path.join(web,'solutions/index.html')),/Добавленная работа/);
+ assert.match(read(path.join(web,'reviews/index.html')),/Добавленный клиент<\/h3><span>Отзыв клиента/);
+ assert.ok(fs.existsSync(path.join(web,imagePath)));
  const pointer=fs.readFileSync(path.join(state,'current.json'),'utf8');
+ const redirects = JSON.parse(pointer).redirects;
+ assert.equal(redirects['/ofisi-prodazh'], '/contacts/');
+ assert.equal(redirects['/produkcija/dveri/'], '/catalog/?category=doors#catalog-products');
+ assert.equal(redirects['/uslugi-i-servis/zapisatsja-na-zamer/'], '/#request');
  const bad=structuredClone(records);bad[0].path='/../../admin/';assert.throws(()=>publish(bad,state));
  assert.equal(fs.readFileSync(path.join(state,'current.json'),'utf8'),pointer);
 });

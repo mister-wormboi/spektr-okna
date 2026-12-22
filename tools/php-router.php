@@ -11,6 +11,7 @@ foreach ($parts as $part) {
     }
 }
 $releaseAsset = in_array($route, ['/assets/js/products-data.js', '/assets/js/branch-phones.js'], true)
+    || preg_match('~^/assets/uploads/[a-f0-9]{32}\.(jpg|png|webp)$~D', $route)
     || preg_match('~^/assets/solutions/main/[^/]+\.(webp|jpe?g|png|avif|gif)$~iD', $route);
 if (!str_starts_with($route, '/admin') && is_file((getenv('SPEKTR_PUBLICATION_DIR') ?: $root . '/.data/publications') . '/current.json') && (!str_starts_with($route, '/assets/') || $releaseAsset)) {
     require $root . '/public.php'; return true;

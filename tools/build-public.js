@@ -2,6 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { renderHomeWorkPhotos } = require('./home-work-photos');
+const { renderLegacyRedirects } = require('./legacy-redirects');
 const root = path.resolve(__dirname, '..');
 const pageDirs = ['about','articles','calculator','catalog','conf','contacts','dileram','information','request','reviews','solutions','ustanovka-okon','window-inside'];
 function buildPublic(output = path.join(root, '.data/public'), withAdmin = false, source = root) {
@@ -15,7 +16,11 @@ function buildPublic(output = path.join(root, '.data/public'), withAdmin = false
   const publicOnly = file => fs.statSync(file).isDirectory() || /\.html$/.test(file);
   for (const dir of pageDirs) copy(dir, publicOnly);
   copy('assets');
-  for (const file of ['robots.txt','sitemap.xml','.htaccess']) copy(file);
+  for (const file of ['robots.txt','sitemap.xml']) copy(file);
+  const config = path.join(source, '.htaccess');
+  if (fs.existsSync(config)) {
+    fs.writeFileSync(path.join(output, '.htaccess'), renderLegacyRedirects(fs.readFileSync(config, 'utf8')));
+  }
   const home = path.join(source, 'index.html');
   if (fs.existsSync(home)) {
     const html = renderHomeWorkPhotos(fs.readFileSync(home, 'utf8'), source);

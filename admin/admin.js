@@ -16,13 +16,14 @@
     window_collections:'Коллекции окон', icon:'Иконка', url:'Адрес сайта', name:'Название', telephone:'Телефон',
     redirect_to:'Переадресация', site:'Общие данные сайта', collections:'Связанные разделы', branch_ids:'Идентификаторы филиалов',
     article_slugs:'Адреса статей в списке', views:'Просмотры', article:'Статья', photos:'Фотографии', reviews:'Отзывы', branches:'Филиалы',
-    checked_on:'Дата проверки', default_organization_id:'Основной филиал', tbmReference:'Справочная ссылка', featured:'На главной'
+    checked_on:'Дата проверки', default_organization_id:'Основной филиал', tbmReference:'Справочная ссылка', featured:'На главной',
+    organization_id:'Филиал', windowCollection:'Коллекция окон', showOnReviews:'Показывать на странице отзывов'
   };
   const templates = {
-    products:{id:'',category:'windows',title:'Новый товар',subtitle:'',description:'',features:[],source:'',image:'',catalogImage:'',priceNote:''},
-    reviews:{author:'',publicId:'',published:'',rating:5,topics:'',text:'',date:''},
+    products:{id:'',title:'',category:'windows',windowCollection:'ready',subtitle:'',description:'',features:[],catalogImage:'',priceNote:''},
+    reviews:{author:'',text:'',rating:5,published:'',organization_id:'',source:'direct',publicId:'',topics:'',date:'',showOnReviews:true},
     branches:{id:'',city:'',slug:'',region:'',street:'',phones:[{number:'',display:''}],hours:'',mapImage:'',openingHoursSpecification:[]},
-    photos:{id:'',title:'Новое фото',category:'',alt:'',full:'',thumb:'',width:640,height:640},
+    photos:{id:'',title:'',category:'Дом',alt:'',full:'',thumb:'',width:640,height:640},
     sections:{heading:'',paragraphs:[''],items:[]}, phones:{number:'',display:''},
     openingHoursSpecification:{'@type':'OpeningHoursSpecification',dayOfWeek:[],opens:'09:00',closes:'18:00'},
     product_categories:{id:'',title:'',icon:'',caption:''}, catalog_directions:{id:'',title:'',description:'',catalogImage:''},
@@ -38,6 +39,10 @@
     if (sample !== undefined && (sample === null || typeof sample !== 'object')) return blankValue(sample);
     const value = clone(templates[key] ?? (sample === undefined ? '' : blankValue(sample)));
     if (value && typeof value === 'object' && !Array.isArray(value) && 'id' in value) value.id = 'new-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,6);
+    if (key === 'reviews') {
+      const today = new Date();
+      value.published = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0,10);
+    }
     return value;
   }
   function newPage(section, pages = []) {
@@ -78,7 +83,7 @@
   if (typeof document === 'undefined') return;
 
   const $ = id => document.getElementById(id);
-  const state = {csrf:'',admin:null,sections:[],section:null,pages:[],page:null,dirty:false,view:'main',collection:0,busy:false,request:0};
+  const state = {csrf:'',admin:null,sections:[],section:null,pages:[],page:null,dirty:false,view:'main',collection:0,busy:false,uploading:false,request:0};
   let noticeTimer;
   function node(tag, attrs = {}, children = []) {
     const element = document.createElement(tag);
@@ -98,7 +103,8 @@
   async function request(action, data, params = {}) {
     const url = new URL('api.php', location.href);
     url.search = new URLSearchParams({action,...params});
-    const response = await fetch(url,{method:data ? 'POST' : 'GET',credentials:'same-origin',headers:data ? {'Content-Type':'application/json','X-CSRF-Token':state.csrf} : {},...(data ? {body:JSON.stringify({action,...data})} : {})});
+    const form = data instanceof FormData;
+    const response = await fetch(url,{method:data ? 'POST' : 'GET',credentials:'same-origin',headers:data ? {'X-CSRF-Token':state.csrf,...(form ? {} : {'Content-Type':'application/json'})} : {},...(data ? {body:form ? data : JSON.stringify({action,...data})} : {})});
     let result;
     try {result = await response.json();} catch {throw new Error('PHP не вернул ответ. Убедитесь, что сайт запущен через PHP-сервер.');}
     if (!response.ok) {
@@ -177,7 +183,7 @@
     if (options.note) wrapper.append(node('span',{class:'field-note',text:options.note}));
     return wrapper;
   }
-  function renderEditor() {
+  function renderEditor(newRecord) {
     const page = state.page;if (!page) return;
     const fragment = document.createDocumentFragment();
     const actions = node('div',{class:'editor-actions'},[
@@ -193,7 +199,7 @@
     $('editorPanel').replaceChildren(fragment);
     if (state.view === 'main') renderMain(body);
     else if (state.view === 'seo') renderSeo(body);
-    else renderRecords(body);
+    else renderRecords(body,newRecord);
   }
   function renderMain(body) {
     const page = state.page;
@@ -273,19 +279,70 @@
     if (typeof value === 'boolean') return node('label',{class:'check-label'},[node('input',{type:'checkbox',...(value ? {checked:true} : {}),onchange:event => {update(event.target.checked);changed();}}),label]);
     const numeric = typeof value === 'number';
     return field(label,value,newValue => update(numeric ? (newValue === '' ? 0 : Number(newValue)) : value === null && newValue === '' ? null : newValue),{
-      type:numeric ? 'number' : 'text',multiline:!numeric && (/^(description|text|intro|takeaway|consultation|caption|hours|paragraphs|items)$/.test(key) || String(value ?? '').length > 150),rows:3
+      type:numeric ? 'number' : key === 'published' && (!value || /^\d{4}-\d{2}-\d{2}$/.test(value)) ? 'date' : 'text',
+      multiline:!numeric && (/^(description|text|intro|takeaway|consultation|caption|hours|paragraphs|items)$/.test(key) || String(value ?? '').length > 150),rows:3
     });
   }
-  function objectFields(value, onChange = () => {}) {
+  function objectFields(value, onChange = () => {}, record = '') {
     const result = node('div',{class:'object-fields'});
+    const {catalog, reviews} = state.page.content;
+    const options = record === 'products' ? {
+      category: (catalog.product_categories || []).map(({id,title}) => [id,title]),
+      windowCollection: [...new Map((catalog.window_collections || []).map(({id,title}) =>
+        id === 'rehau' ? ['elex','Окна ПВХ ELEX'] : [id,title]))],
+    } : record === 'reviews' ? {
+      organization_id: [['','Основной филиал'], ...Object.entries(reviews.branches || {})],
+      source: [['direct','Отзыв клиента'],['yandex','Яндекс Карты']],
+    } : record === 'photos' ? {
+      category: [...new Set(['Дом','Балкон','Веранда','Здания','Монтаж','Роллеты',value.category].filter(Boolean))].map(category => [category,category]),
+    } : {};
     for (const [key,item] of Object.entries(value)) {
       const update = newValue => {value[key] = newValue;onChange(key,newValue);};
-      if (Array.isArray(item)) result.append(arrayFields(key,item));
+      if (options[key]?.length) {
+        const choices = options[key];
+        const select = node('select',{onchange:event => {update(event.target.value);changed();}},choices.map(([id,title]) => node('option',{value:id,text:title})));
+        if (!choices.some(([id]) => id === item)) select.prepend(node('option',{value:item,text:item || 'Выберите вариант'}));
+        select.value = item;
+        result.append(node('label',{},[node('span',{text:labels[key]}),select]));
+      } else if (Array.isArray(item)) result.append(arrayFields(key,item));
       else if (item && typeof item === 'object') result.append(node('div',{},[node('h3',{class:'nested-heading',text:labels[key] || key}),objectFields(item)]));
       else result.append(primitive(key,item,update));
     }
     if (!Object.keys(value).length) result.append(node('p',{class:'field-note',text:'В этом блоке пока нет дополнительных полей.'}));
     return result;
+  }
+  function recordEditor(spec, item) {
+    let fields = objectFields(item, undefined, spec.key);
+    if (spec.key !== 'photos' && spec.key !== 'products') return fields;
+    const photo = spec.key === 'photos';
+    const status = node('span',{class:'field-note',role:'status',text:'JPEG, PNG или WebP, до 8 МБ.'});
+    const input = node('input',{type:'file',accept:'image/jpeg,image/png,image/webp',onchange:async () => {
+      if (!input.files.length || state.busy || state.uploading) return;
+      const page = state.page;
+      const form = new FormData();
+      form.append('image',input.files[0]);
+      input.disabled = true;
+      state.uploading = true;
+      $('saveButton').disabled = true;
+      try {
+        const {image} = await request('upload_image',form);
+        if (state.page !== page || !spec.value.includes(item)) return;
+        if (photo) Object.assign(item,{full:image.path,thumb:image.path,width:image.width,height:image.height});
+        else item.catalogImage = image.path;
+        changed();
+        const updated = objectFields(item,undefined,spec.key);
+        fields.replaceWith(updated);
+        fields = updated;
+        status.textContent = 'Фото загружено. Сохраните изменения.';
+      } catch (error) {status.textContent = error.message;}
+      finally {
+        input.value = '';
+        input.disabled = false;
+        state.uploading = false;
+        if ($('saveButton')) $('saveButton').disabled = false;
+      }
+    }});
+    return node('div',{class:'object-fields'},[node('label',{},[node('span',{text:'Загрузить фотографию'}),input,status]),fields]);
   }
   function arrayFields(key, array) {
     const wrapper = node('div');
@@ -304,7 +361,7 @@
     };
     paint();return wrapper;
   }
-  function renderRecords(body) {
+  function renderRecords(body, newRecord) {
     const specs = collectionSpecs(state.page.content);
     if (!specs.length) {body.append(node('div',{class:'blank-collection'},['На этой странице нет отдельных записей. Текст страницы находится во вкладке «Основное».']));return;}
     state.collection = Math.min(state.collection,specs.length - 1);
@@ -316,12 +373,13 @@
     const array = spec.value;
     const search = node('input',{type:'search',class:'record-search',placeholder:'Поиск записи…','aria-label':'Поиск записи'});
     const cards = node('div');
-    body.append(node('div',{class:'record-toolbar'},[node('div',{},[node('h3',{text:spec.name}),node('p',{class:'record-counter',text:'Всего записей: ' + array.length})]),search]));
-    const add = node('button',{class:'button collection-add',text:'＋ Добавить запись',onclick:() => {
-      array.push(newItem(spec.key,array[0]));changed();renderEditor();
-      const last = $('editorPanel').querySelector('.record-list>.record-card:last-child');
-      if (last) {last.open = true;last.scrollIntoView({behavior:'smooth',block:'nearest'});}
+    const addLabel = {reviews:'Добавить отзыв',photos:'Добавить работу',products:'Добавить товар'}[spec.key] || 'Добавить запись';
+    const add = node('button',{type:'button',class:'button primary',text:addLabel,onclick:() => {
+      const item = newItem(spec.key,array[0]);
+      array.push(item);
+      changed();renderEditor(array.length - 1);
     }});
+    body.append(node('div',{class:'record-toolbar'},[node('div',{},[node('h3',{text:spec.name}),node('p',{class:'record-counter',text:'Всего записей: ' + array.length})]),node('div',{class:'record-tools'},[search,add])]));
     const paint = () => {
       cards.className = 'record-list';cards.replaceChildren();
       const query = search.value.trim().toLocaleLowerCase('ru');
@@ -329,26 +387,40 @@
         if (query && !JSON.stringify(item).toLocaleLowerCase('ru').includes(query)) return;
         const title = typeof item === 'object' && item ? item.title || item.author || item.city && (item.city + ', ' + item.street) || item.heading || item.id || 'Запись ' + (index + 1) : String(item);
         const summaryTitle = node('span',{class:'record-title',text:title});
-        const detail = node('details',{class:'record-card'},[node('summary',{},[node('span',{class:'record-number',text:String(index+1).padStart(2,'0')}),summaryTitle,node('span',{class:'record-summary-meta',text:'Редактировать ↗'})])]);
+        const isNew = index === newRecord;
+        const detail = node('details',{class:'record-card',open:isNew},[node('summary',{},[node('span',{class:'record-number',text:String(index+1).padStart(2,'0')}),summaryTitle,node('span',{class:'record-summary-meta',text:'Редактировать ↗'})])]);
         let rendered = false;
         detail.addEventListener('toggle',() => {
           if (!detail.open || rendered) return;rendered = true;
-          const editor = item && typeof item === 'object' ? objectFields(item) : primitive(spec.key,item,value => {array[index] = value;summaryTitle.textContent = value;});
+          const editor = item && typeof item === 'object' ? recordEditor(spec,item) : primitive(spec.key,item,value => {array[index] = value;summaryTitle.textContent = value;});
           detail.append(node('div',{class:'record-content'},[editor,node('div',{class:'record-delete'},[node('button',{class:'text-button',text:'Удалить запись',onclick:() => run(async () => {
             if (!await confirmAction('Удалить запись?',String(title) + '. Изменение вступит в силу после сохранения страницы.')) return;
             array.splice(index,1);changed();renderEditor();
           })})])]));
         });
-        cards.append(detail);
+        if (isNew) cards.prepend(detail);
+        else cards.append(detail);
       });
       if (!cards.children.length) cards.append(node('div',{class:'blank-collection',text:query ? 'По вашему запросу ничего не найдено.' : 'Здесь пока нет записей. Добавьте первую.'}));
     };
-    search.addEventListener('input',paint);paint();body.append(cards,add);
+    search.addEventListener('input',() => {newRecord = undefined;paint();});paint();body.append(cards);
+    if (newRecord !== undefined) cards.querySelector('summary')?.focus();
   }
   async function savePage() {
-    if (state.busy || !state.page) return;
+    if (state.busy || state.uploading || !state.page) return;
     const page = state.page;
     if (!page.title.trim() || !page.path.trim()) {notice('Укажите название и адрес страницы.',true);return;}
+    const incompleteReview = page.content.reviews?.reviews?.some(review => review.source && (
+      !review.author?.trim() || !review.text?.trim() || !/^\d{4}-\d{2}-\d{2}$/.test(review.published) ||
+      Number.isNaN(Date.parse(review.published)) || !Number.isInteger(review.rating) || review.rating < 1 || review.rating > 5
+    ));
+    if (incompleteReview) {notice('Для нового отзыва укажите автора, текст, дату и оценку от 1 до 5.',true);return;}
+    if (page.content.photos?.some(photo => photo.id?.startsWith('new-') && (!photo.title?.trim() || !photo.full || !photo.thumb))) {
+      notice('Для новой работы укажите название и добавьте фотографию.',true);return;
+    }
+    if (page.content.catalog?.products?.some(product => product.id?.startsWith('new-') && !product.title?.trim())) {
+      notice('Укажите название нового товара.',true);return;
+    }
     if (page.content.article) page.content.article.slug = page.path.split('/').filter(Boolean).at(-1);
     state.busy = true;$('saveButton').disabled = true;$('saveButton').textContent = 'Сохраняем…';$('workspace').classList.add('loading');
     try {
@@ -391,6 +463,7 @@
   });
   $('publishButton').addEventListener('click', () => run(async () => {
     if (state.busy) return;
+    if (state.uploading) { notice('Дождитесь загрузки фотографии и сохраните изменения.', true); return; }
     if (state.dirty) { notice('Сначала сохраните изменения страницы.', true); return; }
     const button = $('publishButton'); button.disabled = true; state.busy = true; button.textContent = 'Публикуем…';
     try { const result = await request('publish', {}); notice('Сайт опубликован. Страниц: ' + result.pages); }

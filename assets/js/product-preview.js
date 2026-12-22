@@ -13,7 +13,9 @@ function renderSpektrProductCard(product) {
     const image=el('img');
     const prefix=window.location.pathname.includes('/catalog')?'../':'';
     image.src=prefix+product.catalogImage;
-    image.srcset=prefix+product.catalogImage.replace('.webp','-small.webp')+' 480w, '+prefix+product.catalogImage+' 960w';
+    if (!product.catalogImage.startsWith('assets/uploads/')) {
+      image.srcset=prefix+product.catalogImage.replace('.webp','-small.webp')+' 480w, '+prefix+product.catalogImage+' 960w';
+    }
     image.sizes='(max-width: 600px) 100vw, (max-width: 1100px) 50vw, 33vw';
     image.alt=product.title+' — визуализация в обстановке';
     image.width=960;image.height=640;image.loading='lazy';image.decoding='async';
